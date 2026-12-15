@@ -1,0 +1,25 @@
+{
+  "grade": 3,
+  "analogies": [
+    {"a": "Cow", "b": "Calf", "c": "Goat", "d": "Kid", "fr_hint": "Vache : Veau :: Chèvre : Chevreau"},
+    {"a": "Sheep", "b": "Wool", "c": "Bee", "d": "Honey", "fr_hint": "Mouton : Laine :: Abeille : Miel"},
+    {"a": "Wood", "b": "Table", "c": "Clay", "d": "Pot", "fr_hint": "Bois : Table :: Argile : Marmite/Pot"},
+    {"a": "Rich", "b": "Poor", "c": "Strong", "d": "Weak", "fr_hint": "Riche : Pauvre :: Fort : Faible"},
+    {"a": "Month", "b": "Year", "c": "Minute", "d": "Hour", "fr_hint": "Mois : Année :: Minute : Heure"},
+    {"a": "Driver", "b": "Car", "c": "Pilot", "d": "Plane", "fr_hint": "Chauffeur : Voiture :: Pilote : Avion"}
+  ],
+  "odd_one_out": [
+    {"words": ["Hammer", "Saw", "Chisel", "Pillow"], "answer": "Pillow", "fr_hint": "Les autres sont des outils de menuisier."},
+    {"words": ["River", "Ocean", "Lake", "Desert"], "answer": "Desert", "fr_hint": "Les autres sont des étendues d'eau."},
+    {"words": ["Cousin", "Uncle", "Aunt", "Neighbor"], "answer": "Neighbor", "fr_hint": "Les autres sont des membres de la famille."},
+    {"words": ["Run", "Jump", "Swim", "Table"], "answer": "Table", "fr_hint": "Les autres sont des verbes d'action."}
+  ],
+  "anagrams": [
+    {"scrambled": "R E T A W", "answer": "WATER", "fr": "Eau"},
+    {"scrambled": "D A E R B", "answer": "BREAD", "fr": "Pain"},
+    {"scrambled": "E S U O H", "answer": "HOUSE", "fr": "Maison"},
+    {"scrambled": "N I A R T", "answer": "TRAIN", "fr": "Train"},
+    {"scrambled": "T N A L P", "answer": "PLANT", "fr": "Plante"},
+    {"scrambled": "H T R A E", "answer": "EARTH", "fr": "Terre"}
+  ]
+}
