@@ -1,0 +1,25 @@
+{
+  "grade": 4,
+  "analogies": [
+    {"a": "Author", "b": "Book", "c": "Tailor", "d": "Clothes", "fr_hint": "Auteur : Livre :: Tailleur : Vêtements"},
+    {"a": "Hungry", "b": "Eat", "c": "Thirsty", "d": "Drink", "fr_hint": "Affamé : Manger :: Assoiffé : Boire"},
+    {"a": "Victory", "b": "Defeat", "c": "Success", "d": "Failure", "fr_hint": "Victoire : Défaite :: Succès : Échec"},
+    {"a": "Brave", "b": "Courageous", "c": "Rapid", "d": "Fast", "fr_hint": "Synonymes : Brave / Rapide"},
+    {"a": "Flock", "b": "Birds", "c": "Herd", "d": "Cattle", "fr_hint": "Volée d'oiseaux :: Troupeau de bétail"},
+    {"a": "Thermometer", "b": "Temperature", "c": "Clock", "d": "Time", "fr_hint": "Thermomètre : Température :: Horloge : Heure"}
+  ],
+  "odd_one_out": [
+    {"words": ["Copper", "Iron", "Silver", "Plastic"], "answer": "Plastic", "fr_hint": "Les autres sont des métaux."},
+    {"words": ["Honest", "Kind", "Polite", "Selfish"], "answer": "Selfish", "fr_hint": "Les autres sont des qualités morales."},
+    {"words": ["Whisper", "Shout", "Speak", "Listen"], "answer": "Listen", "fr_hint": "Les autres consistent à produire un son avec la voix."},
+    {"words": ["North", "South", "Center", "West"], "answer": "Center", "fr_hint": "Les autres sont des points cardinaux."}
+  ],
+  "anagrams": [
+    {"scrambled": "L O O H C S", "answer": "SCHOOL", "fr": "École"},
+    {"scrambled": "T E K R A M", "answer": "MARKET", "fr": "Marché"},
+    {"scrambled": "D N E I R F", "answer": "FRIEND", "fr": "Ami"},
+    {"scrambled": "R E M M U S", "answer": "SUMMER", "fr": "Été"},
+    {"scrambled": "T S E R O F", "answer": "FOREST", "fr": "Forêt"},
+    {"scrambled": "R E V L I S", "answer": "SILVER", "fr": "Argent (métal)"}
+  ]
+}
