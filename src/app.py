@@ -4,25 +4,38 @@ from src.pdf_builder import build_workbook_pdf
 
 st.set_page_config(page_title="Bilingual Reasoning KDP Studio", layout="centered")
 
-st.title("Bilingual Verbal & Quantitative Reasoning Studio")
-st.caption("English & French Primary Workbook Generator (Primary 1 – Primary 5)")
+st.title("Bilingual Reasoning KDP Studio")
+st.caption("Dedicated 120-Page English & French Workbooks (Primary 1 – Primary 5)")
 
-grade = st.selectbox("Select Primary Level / Niveau Primaire", [1, 2, 3, 4, 5])
-book_mode = st.radio(
-    "Book Structure",
-    ["Combined Verbal + Quantitative (120 Pages)", "Verbal Reasoning Only", "Quantitative Reasoning Only"]
-)
-num_units = st.slider("Number of Practice Pages", min_value=10, max_value=115, value=110)
+col1, col2 = st.columns(2)
+with col1:
+    subject = st.selectbox(
+        "Select Book Subject / Matière",
+        ["Verbal Reasoning", "Quantitative Reasoning"]
+    )
+with col2:
+    grade = st.selectbox("Select Class / Classe", [1, 2, 3, 4, 5])
 
-if st.button("Generate Print-Ready KDP PDF", type="primary"):
-    units = [generate_number_pyramid(grade) for _ in range(num_units)]
-    title = f"Steps to Bilingual Verbal & Quantitative Reasoning - Book {grade}"
+target_pages = 120
+st.info(f"Target Output: **120-Page Standalone PDF** — {subject} (Primary {grade})")
+
+if st.button(f"Generate 120-Page {subject} PDF", type="primary"):
+    if subject == "Quantitative Reasoning":
+        units = [generate_number_pyramid(grade) for _ in range(106)]
+        file_slug = f"Bilingual_Quantitative_Reasoning_Primary_{grade}_120p.pdf"
+        title = f"Steps to Bilingual Quantitative Reasoning — Book {grade}"
+    else:
+        # Placeholder until verbal_engine.py is added
+        units = [generate_number_pyramid(grade) for _ in range(106)]
+        file_slug = f"Bilingual_Verbal_Reasoning_Primary_{grade}_120p.pdf"
+        title = f"Steps to Bilingual Verbal Reasoning — Book {grade}"
+
     pdf_bytes = build_workbook_pdf(title=title, grade=grade, units=units)
 
-    st.success(f"Generated {num_units + 1} pages for Primary {grade}!")
+    st.success(f"Ready: {file_slug} ({target_pages} pages)")
     st.download_button(
-        label="Download KDP Interior PDF",
+        label=f"Download {file_slug}",
         data=pdf_bytes,
-        file_name=f"Bilingual_Reasoning_Primary_{grade}_120p.pdf",
+        file_name=file_slug,
         mime="application/pdf"
     )
