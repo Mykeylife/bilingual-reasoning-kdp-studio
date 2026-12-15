@@ -1,85 +1,70 @@
-import random
 from typing import Dict, Any
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.lib import colors
 
-def generate_quant_unit(grade: int, unit_number: int) -> Dict[str, Any]:
-    max_num = {1: 12, 2: 30, 3: 60, 4: 120, 5: 300}.get(grade, 20)
-    mode = ["pyramid", "cross_product", "sequence"][unit_number % 3]
+def draw_centered_text(c: Canvas, x: float, y: float, text: str, font_size: int = 12) -> None:
+    c.setFont("Helvetica-Bold", font_size)
+    c.drawCentredString(x, y - (font_size * 0.35), text)
 
-    if mode == "pyramid":
-        questions = []
-        for q_idx in range(1, 5):
-            left = random.randint(2, max_num // 2)
-            right = random.randint(2, max_num // 2)
-            top = left + right
-            hidden = random.choice(["top", "left", "right"])
-            disp_top = "?" if hidden == "top" else str(top)
-            disp_left = "?" if hidden == "left" else str(left)
-            disp_right = "?" if hidden == "right" else str(right)
-            questions.append({
-                "q_num": q_idx,
-                "prompt": f"Top: [ {disp_top} ]   |   Bottom-Left: [ {disp_left} ]   |   Bottom-Right: [ {disp_right} ]",
-                "fr_note": "Règle : Haut = Gauche + Droite",
-                "answer": str({"top": top, "left": left, "right": right}[hidden])
-            })
-        return {
-            "track": "quantitative",
-            "unit_number": unit_number,
-            "title_en": "Addition Number Pyramids",
-            "title_fr": "Pyramides d'addition",
-            "en_instruction": "Study the sample. Find the missing number in each pyramid.",
-            "fr_instruction": "Observez l'exemple. Trouvez le nombre manquant dans chaque pyramide.",
-            "parent_guide_fr": "Astuce parent : Le nombre du haut est toujours la somme des deux nombres du bas. Pour trouver un nombre du bas, soustrayez.",
-            "sample_text": "Top: [ 11 ]  |  Bottom-Left: [ 4 ]  |  Bottom-Right: [ 7 ]   (4 + 7 = 11)",
-            "questions": questions
-        }
+def draw_quant_diagram(c: Canvas, x: float, y: float, diagram: Dict[str, Any]) -> None:
+    """Draws vector shapes for Quantitative Reasoning at anchor (x, y)."""
+    c.saveState()
+    c.setLineWidth(1.4)
+    c.setStrokeColor(colors.black)
+    dtype = diagram["shape_type"]
 
-    if mode == "cross_product":
-        questions = []
-        for q_idx in range(1, 5):
-            a = random.randint(2, 5 + grade * 2)
-            b = random.randint(2, 5 + grade)
-            center = a * b
-            hide_center = random.choice([True, False])
-            questions.append({
-                "q_num": q_idx,
-                "prompt": f"Left: ( {a} )  ---  Center: [ {'?' if hide_center else center} ]  ---  Right: ( {'?' if not hide_center else b} )",
-                "fr_note": "Règle : Centre = Gauche × Droite",
-                "answer": str(center if hide_center else b)
-            })
-        return {
-            "track": "quantitative",
-            "unit_number": unit_number,
-            "title_en": "Multiplicative Wing Boxes",
-            "title_fr": "Boîtes multiplicatives",
-            "en_instruction": "Study the sample. Multiply the two outer numbers to get the center.",
-            "fr_instruction": "Observez l'exemple. Multipliez les deux nombres extérieurs pour trouver le centre.",
-            "parent_guide_fr": "Astuce parent : Le nombre central est le produit des ailes gauche et droite. Si une aile manque, divisez le centre.",
-            "sample_text": "Left: ( 3 )  ---  Center: [ 12 ]  ---  Right: ( 4 )   (3 × 4 = 12)",
-            "questions": questions
-        }
+    if dtype == "pyramid":
+        # Top brick centered above two bottom bricks
+        box_w, box_h = 54, 26
+        # Top box
+        c.setFillColor(colors.HexColor("#F8FAFC"))
+        c.rect(x + box_w / 2, y + box_h, box_w, box_h, fill=1, stroke=1)
+        # Bottom-left box
+        c.setFillColor(colors.white)
+        c.rect(x, y, box_w, box_h, fill=1, stroke=1)
+        # Bottom-right box
+        c.rect(x + box_w, y, box_w, box_h, fill=1, stroke=1)
 
-    questions = []
-    for q_idx in range(1, 5):
-        start = random.randint(1, 15 * grade)
-        step = random.randint(2, 3 + grade)
-        seq = [start + step * i for i in range(4)]
-        hide_idx = random.randint(1, 3)
-        ans = seq[hide_idx]
-        disp = ["?" if i == hide_idx else str(val) for i, val in enumerate(seq)]
-        questions.append({
-            "q_num": q_idx,
-            "prompt": f"Sequence:   {disp[0]}   -->   {disp[1]}   -->   {disp[2]}   -->   {disp[3]}",
-            "fr_note": f"Pas constant (+{step})",
-            "answer": str(ans)
-        })
-    return {
-        "track": "quantitative",
-        "unit_number": unit_number,
-        "title_en": "Number Step Chains",
-        "title_fr": "Chaînes numériques régulières",
-        "en_instruction": "Find the pattern step and write the missing number in the chain.",
-        "fr_instruction": "Trouvez le pas de progression et écrivez le nombre manquant.",
-        "parent_guide_fr": "Astuce parent : Calculez la différence entre deux nombres voisins pour découvrir combien on ajoute à chaque étape.",
-        "sample_text": "2   -->   5   -->   8   -->   11   (+3 at each step / +3 à chaque étape)",
-        "questions": questions
-    }
+        c.setFillColor(colors.black)
+        draw_centered_text(c, x + box_w, y + box_h * 1.5, diagram["top"])
+        draw_centered_text(c, x + box_w * 0.5, y + box_h * 0.5, diagram["left"])
+        draw_centered_text(c, x + box_w * 1.5, y + box_h * 0.5, diagram["right"])
+
+    elif dtype == "winged_box":
+        # Left circle -- horizontal connector -- Center square -- connector -- Right circle
+        cy = y + 18
+        left_cx, mid_x, right_cx = x + 22, x + 85, x + 178
+        c.line(left_cx + 18, cy, mid_x, cy)
+        c.line(mid_x + 44, cy, right_cx - 18, cy)
+
+        c.setFillColor(colors.white)
+        c.circle(left_cx, cy, 18, fill=1, stroke=1)
+        c.circle(right_cx, cy, 18, fill=1, stroke=1)
+
+        c.setFillColor(colors.HexColor("#F1F5F9"))
+        c.rect(mid_x, cy - 18, 44, 36, fill=1, stroke=1)
+
+        c.setFillColor(colors.black)
+        draw_centered_text(c, left_cx, cy, diagram["left"])
+        draw_centered_text(c, mid_x + 22, cy, diagram["center"])
+        draw_centered_text(c, right_cx, cy, diagram["right"])
+
+    elif dtype == "chain":
+        # 4 connected rounded boxes with directional arrows
+        cy = y + 16
+        step_x = 68
+        for idx, val in enumerate(diagram["values"]):
+            bx = x + idx * step_x
+            c.setFillColor(colors.HexColor("#FEFCE8") if val == "?" else colors.white)
+            c.roundRect(bx, cy - 15, 44, 30, 5, fill=1, stroke=1)
+            c.setFillColor(colors.black)
+            draw_centered_text(c, bx + 22, cy, val)
+
+            if idx < 3:
+                ax1 = bx + 46
+                ax2 = bx + step_x - 2
+                c.line(ax1, cy, ax2, cy)
+                c.line(ax2 - 5, cy + 4, ax2, cy)
+                c.line(ax2 - 5, cy - 4, ax2, cy)
+
+    c.restoreState()
