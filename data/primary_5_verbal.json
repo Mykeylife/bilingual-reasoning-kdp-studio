@@ -1,0 +1,25 @@
+{
+  "grade": 5,
+  "analogies": [
+    {"a": "Architect", "b": "Blueprint", "c": "Chef", "d": "Recipe", "fr_hint": "Architecte : Plan :: Chef cuisinier : Recette"},
+    {"a": "Ancient", "b": "Modern", "c": "Temporary", "d": "Permanent", "fr_hint": "Ancien : Moderne :: Temporaire : Permanent"},
+    {"a": "Telescope", "b": "Stars", "c": "Microscope", "d": "Cells", "fr_hint": "Télescope : Étoiles :: Microscope : Cellules"},
+    {"a": "Expand", "b": "Contract", "c": "Ascend", "d": "Descend", "fr_hint": "S'étendre : Se contracter :: Monter : Descendre"},
+    {"a": "Library", "b": "Books", "c": "Museum", "d": "Artifacts", "fr_hint": "Bibliothèque : Livres :: Musée : Objets historiques"},
+    {"a": "Caution", "b": "Careful", "c": "Wisdom", "d": "Wise", "fr_hint": "Nom vers adjectif : Prudence -> Prudent"}
+  ],
+  "odd_one_out": [
+    {"words": ["Equator", "Longitude", "Latitude", " Volcano"], "answer": "Volcano", "fr_hint": "Les autres sont des lignes imaginaires du globe."},
+    {"words": ["Fragile", "Brittle", "Delicate", "Sturdy"], "answer": "Sturdy", "fr_hint": "Les autres signifient fragile/cassant ; Sturdy signifie robuste."},
+    {"words": ["Democracy", "Monarchy", "Republic", "Geography"], "answer": "Geography", "fr_hint": "Les autres sont des régimes politiques."},
+    {"words": ["Evaporate", "Condense", "Precipitate", "Illuminate"], "answer": "Illuminate", "fr_hint": "Les autres sont des étapes du cycle de l'eau."}
+  ],
+  "anagrams": [
+    {"scrambled": "Y R O T S I H", "answer": "HISTORY", "fr": "Histoire"},
+    {"scrambled": "E C N E I C S", "answer": "SCIENCE", "fr": "Science"},
+    {"scrambled": "Y R T N U O C", "answer": "COUNTRY", "fr": "Pays"},
+    {"scrambled": "N R E T N A L", "answer": "LANTERN", "fr": "Lanterne"},
+    {"scrambled": "E G A R U O C", "answer": "COURAGE", "fr": "Courage"},
+    {"scrambled": "Y T I L A U Q", "answer": "QUALITY", "fr": "Qualité"}
+  ]
+}
