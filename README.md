@@ -1,20 +1,12 @@
-# bilingual-reasoning-kdp-studio
-bilingual-reasoning-kdp-studio/
-├── app.py                      # Streamlit web dashboard (UI & live PDF preview/download)
-├── requirements.txt            # Dependencies (streamlit, reportlab, pydantic)
-├── README.md                   # Project documentation
-├── data/                       # Bilingual JSON curriculum datasets (Primary 1 to 5)
-│   ├── primary_1.json
-│   ├── primary_2.json
-│   ├── primary_3.json
-│   ├── primary_4.json
-│   └── primary_5.json
-├── src/
-│   ├── __init__.py
-│   ├── models.py               # Data validation schemas (Exercise, Unit, GradeBook)
-│   ├── generators/             # Procedural puzzle & math engines (infinite variations)
-│   │   ├── __init__.py
-│   │   ├── verbal_engine.py    # Analogies, synonyms/antonyms, anagrams, word patterns
-│   │   └── quant_engine.py     # Number patterns, shape math, coding/decoding
-│   └── pdf_builder.py          # ReportLab 8.5" x 11" KDP print-ready PDF generator
-└── output/                     # Local folder for generated PDFs (add to .gitignore)
+# Bilingual Reasoning KDP Studio (English & French)
+
+Modular Python & Streamlit application that generates **10 separate 120-page print-ready Amazon KDP workbooks** (`8.5" x 11"` US Letter) for **Primary 1 through Primary 5**:
+- **5 Standalone Verbal Reasoning Books** (120 pages each)
+- **5 Standalone Quantitative Reasoning Books** (120 pages each)
+
+Designed to help Francophone parents support their children in Anglophone-style Verbal and Quantitative Reasoning with dual-language instructions, French parent tips (*Astuce parent*), worked samples, vector diagrams, and a 10-page *Corrigé* (Answer Key).
+
+## Quick Start
+```bash
+pip install -r requirements.txt
+streamlit run app.py
