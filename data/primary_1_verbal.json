@@ -1,0 +1,25 @@
+{
+  "grade": 1,
+  "analogies": [
+    {"a": "Dog", "b": "Bark", "c": "Cat", "d": "Meow", "fr_hint": "Chien : Aboyer :: Chat : Miauler"},
+    {"a": "Bird", "b": "Fly", "c": "Fish", "d": "Swim", "fr_hint": "Oiseau : Voler :: Poisson : Nager"},
+    {"a": "Day", "b": "Sun", "c": "Night", "d": "Moon", "fr_hint": "Jour : Soleil :: Nuit : Lune"},
+    {"a": "Hand", "b": "Glove", "c": "Foot", "d": "Shoe", "fr_hint": "Main : Gant :: Pied : Chaussure"},
+    {"a": "Boy", "b": "Girl", "c": "Man", "d": "Woman", "fr_hint": "Garçon : Fille :: Homme : Femme"},
+    {"a": "Hot", "b": "Cold", "c": "Big", "d": "Small", "fr_hint": "Chaud : Froid :: Grand : Petit"}
+  ],
+  "odd_one_out": [
+    {"words": ["Apple", "Banana", "Chair", "Mango"], "answer": "Chair", "fr_hint": "Les autres sont des fruits (Pomme, Banane, Mangue)."},
+    {"words": ["Red", "Blue", "Table", "Green"], "answer": "Table", "fr_hint": "Les autres sont des couleurs (Rouge, Bleu, Vert)."},
+    {"words": ["Lion", "Tiger", "Pencil", "Goat"], "answer": "Pencil", "fr_hint": "Les autres sont des animaux (Lion, Tigre, Chèvre)."},
+    {"words": ["Book", "Ruler", "Eraser", "Bread"], "answer": "Bread", "fr_hint": "Les autres sont des fournitures scolaires."}
+  ],
+  "anagrams": [
+    {"scrambled": "T A C", "answer": "CAT", "fr": "Chat"},
+    {"scrambled": "N U S", "answer": "SUN", "fr": "Soleil"},
+    {"scrambled": "P U C", "answer": "CUP", "fr": "Tasse"},
+    {"scrambled": "G O D", "answer": "DOG", "fr": "Chien"},
+    {"scrambled": "D E B", "answer": "BED", "fr": "Lit"},
+    {"scrambled": "N E P", "answer": "PEN", "fr": "Stylo"}
+  ]
+}
