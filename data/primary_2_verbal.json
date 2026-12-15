@@ -1,0 +1,25 @@
+{
+  "grade": 2,
+  "analogies": [
+    {"a": "Teacher", "b": "School", "c": "Doctor", "d": "Hospital", "fr_hint": "Enseignant : École :: Médecin : Hôpital"},
+    {"a": "Farmer", "b": "Farm", "c": "Baker", "d": "Bakery", "fr_hint": "Fermier : Ferme :: Boulanger : Boulangerie"},
+    {"a": "Pen", "b": "Write", "c": "Knife", "d": "Cut", "fr_hint": "Stylo : Écrire :: Couteau : Couper"},
+    {"a": "Ear", "b": "Hear", "c": "Eye", "d": "See", "fr_hint": "Oreille : Entendre :: Œil : Voir"},
+    {"a": "Up", "b": "Down", "c": "Left", "d": "Right", "fr_hint": "Haut : Bas :: Gauche : Droite"},
+    {"a": "Open", "b": "Close", "c": "Start", "d": "Stop", "fr_hint": "Ouvrir : Fermer :: Commencer : Arrêter"}
+  ],
+  "odd_one_out": [
+    {"words": ["Monday", "Friday", "January", "Sunday"], "answer": "January", "fr_hint": "Les autres sont des jours de la semaine."},
+    {"words": ["Circle", "Square", "Triangle", "Yellow"], "answer": "Yellow", "fr_hint": "Les autres sont des formes géométriques."},
+    {"words": ["Shirt", "Trousers", "Dress", "Spoon"], "answer": "Spoon", "fr_hint": "Les autres sont des vêtements."},
+    {"words": ["Bus", "Bicycle", "Airplane", "House"], "answer": "House", "fr_hint": "Les autres sont des moyens de transport."}
+  ],
+  "anagrams": [
+    {"scrambled": "K O O B", "answer": "BOOK", "fr": "Livre"},
+    {"scrambled": "E E R T", "answer": "TREE", "fr": "Arbre"},
+    {"scrambled": "H S I F", "answer": "FISH", "fr": "Poisson"},
+    {"scrambled": "R A T S", "answer": "STAR", "fr": "Étoile"},
+    {"scrambled": "K L I M", "answer": "MILK", "fr": "Lait"},
+    {"scrambled": "N I A R", "answer": "RAIN", "fr": "Pluie"}
+  ]
+}
