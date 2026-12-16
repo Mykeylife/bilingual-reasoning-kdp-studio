@@ -123,6 +123,39 @@ def draw_quant_diagram(c: Canvas, x: float, y: float, diagram: Dict[str, Any]) -
         _centered_text(c, x + 8, y + 8, diagram["left"], size=10)
         _centered_text(c, x + 104, y + 8, diagram["right"], size=10)
 
+ elif dtype == "pyramid":
+      # 3-brick Addition/Subtraction Pyramid (Top = Bottom-Left + Bottom-Right)
+      box_w, box_h = 46, 22
+      c.setFillColor(colors.HexColor("#FEF9C3"))
+      c.rect(x + box_w / 2 + 8, y + box_h + 6, box_w, box_h, fill=1, stroke=1)
+      c.setFillColor(colors.white)
+      c.rect(x + 8, y + 6, box_w, box_h, fill=1, stroke=1)
+      c.rect(x + box_w + 8, y + 6, box_w, box_h, fill=1, stroke=1)
+
+      c.setFillColor(colors.black)
+      _centered_text(c, x + box_w + 8, y + box_h * 1.5 + 6, diagram["top"], size=10)
+      _centered_text(c, x + box_w * 0.5 + 8, y + box_h * 0.5 + 6, diagram["left"], size=10)
+      _centered_text(c, x + box_w * 1.5 + 8, y + box_h * 0.5 + 6, diagram["right"], size=10)
+
+  elif dtype == "wing_box":
+      # Multiplication Wing Box: Left Circle -- [Center Square] -- Right Circle
+      cy = y + 30
+      left_cx, mid_x, right_cx = x + 16, x + 38, x + 94
+      c.line(left_cx + 13, cy, mid_x, cy)
+      c.line(mid_x + 34, cy, right_cx - 13, cy)
+
+      c.setFillColor(colors.white)
+      c.circle(left_cx, cy, 13, fill=1, stroke=1)
+      c.circle(right_cx, cy, 13, fill=1, stroke=1)
+
+      c.setFillColor(colors.HexColor("#F1F5F9"))
+      c.rect(mid_x, cy - 14, 34, 28, fill=1, stroke=1)
+
+      c.setFillColor(colors.black)
+      _centered_text(c, left_cx, cy, diagram["left"], size=9.5)
+      _centered_text(c, mid_x + 17, cy, diagram["center"], size=9.5)
+      _centered_text(c, right_cx, cy, diagram["right"], size=9.5)
+
     elif dtype == "pedestal":
         # Exercise 6b: Tall center column + left & right wing boxes
         c.setFillColor(colors.white)
