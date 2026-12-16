@@ -75,7 +75,16 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
         PAGE_HEIGHT - 248,
         "Designed for Francophone & Anglophone Families | Conçu pour les familles francophones et anglophones"
     )
-    c.showPage()
+    c.showPage()  # <--- END OF PAGE 1 (Place the new Page 2 Sommaire code right below this line)
+
+    # =========================================================================
+    # REPLACE EVERYTHING FROM `# --- PAGE 2: COPYRIGHT & SERIES OVERVIEW ---`
+    # DOWN TO `_draw_page_footer(c, 2, grade, subject, show_score=False)` + `c.showPage()`
+    # WITH THE NEW PAGE 2 BILINGUAL TABLE OF CONTENTS BLOCK
+    # =========================================================================
+
+    # --- PAGES 3-4: BILINGUAL PARENT GUIDE (GUIDE DES PARENTS) ---  <--- KEEP THIS LINE NEXT
+    for guide_page in (3, 4):
 
     # --- PAGE 2: COPYRIGHT & SERIES OVERVIEW ---
     c.setFont("Helvetica-Bold", 13)
