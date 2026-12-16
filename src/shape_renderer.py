@@ -3,6 +3,7 @@ from typing import Dict, Any
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib import colors
 
+
 def draw_sunlight_watermark(c: Canvas, page_width: float, page_height: float) -> None:
     """Draws a subtle, KDP-print-safe Sunlight emblem watermark in the page center."""
     c.saveState()
@@ -11,7 +12,6 @@ def draw_sunlight_watermark(c: Canvas, page_width: float, page_height: float) ->
     c.setFillColor(colors.HexColor("#F8FAFC"))
     c.setLineWidth(1.5)
 
-    # Outer sun rays (16 rays)
     for i in range(16):
         angle = math.radians(i * (360 / 16))
         r_inner = 78 if i % 2 == 0 else 84
@@ -20,12 +20,10 @@ def draw_sunlight_watermark(c: Canvas, page_width: float, page_height: float) ->
         x2, y2 = cx + r_outer * math.cos(angle), cy + r_outer * math.sin(angle)
         c.line(x1, y1, x2, y2)
 
-    # Sun core circles
     c.circle(cx, cy, 68, fill=1, stroke=1)
     c.setFillColor(colors.white)
     c.circle(cx, cy, 54, fill=1, stroke=1)
 
-    # Brand watermark text
     c.setFillColor(colors.HexColor("#CBD5E1"))
     c.setFont("Helvetica-Bold", 15)
     c.drawCentredString(cx, cy + 4, "SUNLIGHT")
@@ -33,12 +31,14 @@ def draw_sunlight_watermark(c: Canvas, page_width: float, page_height: float) ->
     c.drawCentredString(cx, cy - 10, "BILINGUAL SERIES")
     c.restoreState()
 
+
 def _centered_text(c: Canvas, x: float, y: float, text: str, size: int = 11) -> None:
     c.setFont("Helvetica-Bold", size)
     c.drawCentredString(x, y - (size * 0.35), text)
 
+
 def draw_verbal_wheel(c: Canvas, cx: float, cy: float, center_letter: str, outer_letters: list[str]) -> None:
-    """Draws the 8-spoke Letter Wheel from Exercise 6b."""
+    """Draws the 8-spoke Letter Wheel for Verbal Reasoning."""
     c.saveState()
     c.setLineWidth(1.2)
     c.setStrokeColor(colors.black)
@@ -68,8 +68,9 @@ def draw_verbal_wheel(c: Canvas, cx: float, cy: float, center_letter: str, outer
     _centered_text(c, cx, cy, center_letter, size=11)
     c.restoreState()
 
+
 def draw_digraph_grid(c: Canvas, x: float, y: float, digraph: str, letters: list[str]) -> None:
-    """Draws the 3x3 grid with center digraph circle from Exercise 6b Part B."""
+    """Draws the 3x3 grid with center digraph circle."""
     c.saveState()
     c.setLineWidth(1.2)
     c.setStrokeColor(colors.black)
@@ -82,7 +83,6 @@ def draw_digraph_grid(c: Canvas, x: float, y: float, digraph: str, letters: list
         c.line(x + i * col_w, y, x + i * col_w, y + h)
         c.line(x, y + i * row_h, x + w, y + i * row_h)
 
-    # 8 surrounding cells (skip center index 4)
     cell_coords = [
         (0, 2), (1, 2), (2, 2),
         (0, 1),         (2, 1),
@@ -95,7 +95,6 @@ def draw_digraph_grid(c: Canvas, x: float, y: float, digraph: str, letters: list
             ty = y + (row + 0.5) * row_h
             _centered_text(c, tx, ty, letters[idx], size=10)
 
-    # Center circle with digraph
     cx, cy = x + w / 2, y + h / 2
     c.setFillColor(colors.HexColor("#FEF9C3"))
     c.circle(cx, cy, 13, fill=1, stroke=1)
@@ -103,15 +102,15 @@ def draw_digraph_grid(c: Canvas, x: float, y: float, digraph: str, letters: list
     _centered_text(c, cx, cy, digraph, size=10)
     c.restoreState()
 
+
 def draw_quant_diagram(c: Canvas, x: float, y: float, diagram: Dict[str, Any]) -> None:
-    """Draws Quantitative Reasoning vector puzzles matching your textbook samples."""
+    """Draws Quantitative Reasoning vector puzzles."""
     c.saveState()
     c.setLineWidth(1.3)
     c.setStrokeColor(colors.black)
     dtype = diagram["shape_type"]
 
     if dtype == "triangle":
-        # Exercise 6a: Triangle with top apex, bottom-left, bottom-right
         p1 = (x + 55, y + 48)
         p2 = (x + 22, y + 8)
         p3 = (x + 88, y + 8)
@@ -123,52 +122,17 @@ def draw_quant_diagram(c: Canvas, x: float, y: float, diagram: Dict[str, Any]) -
         _centered_text(c, x + 8, y + 8, diagram["left"], size=10)
         _centered_text(c, x + 104, y + 8, diagram["right"], size=10)
 
- elif dtype == "pyramid":
-      # 3-brick Addition/Subtraction Pyramid (Top = Bottom-Left + Bottom-Right)
-      box_w, box_h = 46, 22
-      c.setFillColor(colors.HexColor("#FEF9C3"))
-      c.rect(x + box_w / 2 + 8, y + box_h + 6, box_w, box_h, fill=1, stroke=1)
-      c.setFillColor(colors.white)
-      c.rect(x + 8, y + 6, box_w, box_h, fill=1, stroke=1)
-      c.rect(x + box_w + 8, y + 6, box_w, box_h, fill=1, stroke=1)
-
-      c.setFillColor(colors.black)
-      _centered_text(c, x + box_w + 8, y + box_h * 1.5 + 6, diagram["top"], size=10)
-      _centered_text(c, x + box_w * 0.5 + 8, y + box_h * 0.5 + 6, diagram["left"], size=10)
-      _centered_text(c, x + box_w * 1.5 + 8, y + box_h * 0.5 + 6, diagram["right"], size=10)
-
-  elif dtype == "wing_box":
-      # Multiplication Wing Box: Left Circle -- [Center Square] -- Right Circle
-      cy = y + 30
-      left_cx, mid_x, right_cx = x + 16, x + 38, x + 94
-      c.line(left_cx + 13, cy, mid_x, cy)
-      c.line(mid_x + 34, cy, right_cx - 13, cy)
-
-      c.setFillColor(colors.white)
-      c.circle(left_cx, cy, 13, fill=1, stroke=1)
-      c.circle(right_cx, cy, 13, fill=1, stroke=1)
-
-      c.setFillColor(colors.HexColor("#F1F5F9"))
-      c.rect(mid_x, cy - 14, 34, 28, fill=1, stroke=1)
-
-      c.setFillColor(colors.black)
-      _centered_text(c, left_cx, cy, diagram["left"], size=9.5)
-      _centered_text(c, mid_x + 17, cy, diagram["center"], size=9.5)
-      _centered_text(c, right_cx, cy, diagram["right"], size=9.5)
-
     elif dtype == "pedestal":
-        # Exercise 6b: Tall center column + left & right wing boxes
         c.setFillColor(colors.white)
-        c.rect(x + 36, y, 36, 48, fill=1, stroke=1)      # Center tall box
-        c.rect(x, y, 36, 22, fill=1, stroke=1)           # Left wing
-        c.rect(x + 72, y, 36, 22, fill=1, stroke=1)      # Right wing
+        c.rect(x + 36, y, 36, 48, fill=1, stroke=1)
+        c.rect(x, y, 36, 22, fill=1, stroke=1)
+        c.rect(x + 72, y, 36, 22, fill=1, stroke=1)
         c.setFillColor(colors.black)
         _centered_text(c, x + 54, y + 34, diagram["top"], size=10)
         _centered_text(c, x + 18, y + 11, diagram["left"], size=10)
         _centered_text(c, x + 90, y + 11, diagram["right"], size=10)
 
     elif dtype == "domino_circle":
-        # Exercise 5b: 2-cell top bar [left | right] + circle (diff) underneath
         c.setFillColor(colors.white)
         c.rect(x + 14, y + 32, 40, 22, fill=1, stroke=1)
         c.rect(x + 54, y + 32, 40, 22, fill=1, stroke=1)
@@ -177,5 +141,32 @@ def draw_quant_diagram(c: Canvas, x: float, y: float, diagram: Dict[str, Any]) -
         _centered_text(c, x + 34, y + 43, diagram["left"], size=10)
         _centered_text(c, x + 74, y + 43, diagram["right"], size=10)
         _centered_text(c, x + 54, y + 12, diagram["bottom"], size=10)
+
+    elif dtype == "pyramid":
+        box_w, box_h = 46, 22
+        c.setFillColor(colors.HexColor("#FEF9C3"))
+        c.rect(x + box_w / 2 + 8, y + box_h + 6, box_w, box_h, fill=1, stroke=1)
+        c.setFillColor(colors.white)
+        c.rect(x + 8, y + 6, box_w, box_h, fill=1, stroke=1)
+        c.rect(x + box_w + 8, y + 6, box_w, box_h, fill=1, stroke=1)
+        c.setFillColor(colors.black)
+        _centered_text(c, x + box_w + 8, y + box_h * 1.5 + 6, diagram["top"], size=10)
+        _centered_text(c, x + box_w * 0.5 + 8, y + box_h * 0.5 + 6, diagram["left"], size=10)
+        _centered_text(c, x + box_w * 1.5 + 8, y + box_h * 0.5 + 6, diagram["right"], size=10)
+
+    elif dtype == "wing_box":
+        cy = y + 30
+        left_cx, mid_x, right_cx = x + 16, x + 38, x + 94
+        c.line(left_cx + 13, cy, mid_x, cy)
+        c.line(mid_x + 34, cy, right_cx - 13, cy)
+        c.setFillColor(colors.white)
+        c.circle(left_cx, cy, 13, fill=1, stroke=1)
+        c.circle(right_cx, cy, 13, fill=1, stroke=1)
+        c.setFillColor(colors.HexColor("#F1F5F9"))
+        c.rect(mid_x, cy - 14, 34, 28, fill=1, stroke=1)
+        c.setFillColor(colors.black)
+        _centered_text(c, left_cx, cy, diagram["left"], size=9.5)
+        _centered_text(c, mid_x + 17, cy, diagram["center"], size=9.5)
+        _centered_text(c, right_cx, cy, diagram["right"], size=9.5)
 
     c.restoreState()
