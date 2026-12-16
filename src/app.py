@@ -8,21 +8,27 @@ if str(ROOT_DIR) not in sys.path:
 import io
 import zipfile
 import streamlit as st
-from src.generators.verbal_engine import generate_verbal_unit
-from src.generators.quant_engine import generate_quant_unit
-from src.pdf_builder import build_120_page_workbook
 
-st.set_page_config(page_title="Bilingual Reasoning KDP Studio", layout="centered")
+try:
+    from src.generators.verbal_engine import generate_verbal_unit
+    from src.generators.quant_engine import generate_quant_unit
+    from src.pdf_builder import build_120_page_workbook
+except ModuleNotFoundError:
+    from verbal_engine import generate_verbal_unit
+    from quant_engine import generate_quant_unit
+    from pdf_builder import build_120_page_workbook
+
+st.set_page_config(page_title="Sunlight Bilingual Reasoning KDP Studio", layout="centered")
 
 def create_single_book_pdf(subject: str, grade: int) -> tuple[str, bytes]:
     if subject == "Verbal Reasoning":
         units = [generate_verbal_unit(grade, idx) for idx in range(1, 107)]
-        file_slug = f"Bilingual_Verbal_Reasoning_Primary_{grade}_120p.pdf"
-        title = f"Steps to Bilingual Verbal Reasoning — Book {grade}"
+        file_slug = f"Sunlight_Bilingual_Verbal_Reasoning_Primary_{grade}_120p.pdf"
+        title = f"Sunlight Steps to Bilingual Verbal Reasoning — Book {grade}"
     else:
         units = [generate_quant_unit(grade, idx) for idx in range(1, 107)]
-        file_slug = f"Bilingual_Quantitative_Reasoning_Primary_{grade}_120p.pdf"
-        title = f"Steps to Bilingual Quantitative Reasoning — Book {grade}"
+        file_slug = f"Sunlight_Bilingual_Quantitative_Reasoning_Primary_{grade}_120p.pdf"
+        title = f"Sunlight Steps to Bilingual Quantitative Reasoning — Book {grade}"
 
     pdf_bytes = build_120_page_workbook(
         title=title,
@@ -32,7 +38,7 @@ def create_single_book_pdf(subject: str, grade: int) -> tuple[str, bytes]:
     )
     return file_slug, pdf_bytes
 
-st.title("Bilingual Reasoning KDP Studio")
+st.title("Sunlight Bilingual Reasoning KDP Studio")
 st.caption("10 Standalone 120-Page English & French Workbooks (Primary 1 – Primary 5)")
 
 tab_single, tab_batch = st.tabs(["Single Book (120 Pages)", "Batch Export All 10 Books (ZIP)"])
@@ -47,7 +53,7 @@ with tab_single:
     with col2:
         grade = st.selectbox("Select Class / Classe", [1, 2, 3, 4, 5])
 
-    st.info(f"Target Output: **120-Page Standalone PDF** — {subject} (Primary {grade})")
+    st.info(f"Target Output: **120-Page Standalone PDF** — Sunlight {subject} (Primary {grade})")
 
     if st.button(f"Generate 120-Page {subject} PDF", type="primary"):
         file_slug, pdf_bytes = create_single_book_pdf(subject, grade)
@@ -60,7 +66,7 @@ with tab_single:
         )
 
 with tab_batch:
-    st.write("Generates **10 completely separate 120-page PDFs** (5 Verbal + 5 Quantitative) bundled in one ZIP file:")
+    st.write("Generates **10 completely separate 120-page Sunlight PDFs** (5 Verbal + 5 Quantitative) bundled in one ZIP file:")
     if st.button("Build All 10 Separate 120-Page PDFs (ZIP)", type="primary"):
         zip_buffer = io.BytesIO()
         progress = st.progress(0)
@@ -76,10 +82,10 @@ with tab_batch:
                     progress.progress(count / total_books)
 
         zip_buffer.seek(0)
-        st.success("All 10 separate 120-page PDFs are ready!")
+        st.success("All 10 separate 120-page Sunlight PDFs are ready!")
         st.download_button(
-            label="Download All_10_Bilingual_Reasoning_Workbooks_120p.zip",
+            label="Download Sunlight_All_10_Bilingual_Reasoning_Workbooks_120p.zip",
             data=zip_buffer.read(),
-            file_name="All_10_Bilingual_Reasoning_Workbooks_120p.zip",
+            file_name="Sunlight_All_10_Bilingual_Reasoning_Workbooks_120p.zip",
             mime="application/zip"
         )
