@@ -18,8 +18,7 @@ except ModuleNotFoundError:
     from quant_engine import generate_quant_unit
     from pdf_builder import build_120_page_workbook
 
-st.set_page_config(page_title="Sunlight Bilingual Reasoning KDP Studio", layout="centered")
-
+@st.cache_data(show_spinner="Building 120-page print-ready PDF...")
 def create_single_book_pdf(subject: str, grade: int) -> tuple[str, bytes]:
     if subject == "Verbal Reasoning":
         units = [generate_verbal_unit(grade, idx) for idx in range(1, 107)]
