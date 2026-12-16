@@ -1,44 +1,297 @@
-from src.shape_renderer import draw_quant_diagram
+import io
+from typing import List, Dict, Any
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from reportlab.lib import colors
 
-# Inside the `for idx, unit in enumerate(units, start=1):` loop in build_120_page_workbook:
-if unit.get("track") == "quantitative" and "sample_diagram" in unit:
-    # Visual Sample Box
-    c.setFillColor(colors.HexColor("#FEF9C3"))
-    c.rect(MARGIN, PAGE_HEIGHT - 230, PAGE_WIDTH - 2 * MARGIN, 74, fill=1, stroke=1)
+try:
+    from src.shape_renderer import (
+        draw_sunlight_watermark,
+        draw_verbal_wheel,
+        draw_digraph_grid,
+        draw_quant_diagram,
+    )
+except ModuleNotFoundError:
+    from shape_renderer import (
+        draw_sunlight_watermark,
+        draw_verbal_wheel,
+        draw_digraph_grid,
+        draw_quant_diagram,
+    )
+
+PAGE_WIDTH, PAGE_HEIGHT = letter  # 8.5 x 11 inches (612 x 792 pts)
+MARGIN = 45
+
+def _draw_page_footer(c: canvas.Canvas, page_num: int, grade: int, subject: str, show_score: bool = True) -> None:
+    """Draws the Sunlight footer bar and optional Score box."""
+    c.saveState()
+    if show_score:
+        c.setFillColor(colors.HexColor("#FEF3C7"))
+        c.setStrokeColor(colors.HexColor("#D97706"))
+        c.setLineWidth(1)
+        c.rect(MARGIN, 42, PAGE_WIDTH - 2 * MARGIN, 24, fill=1, stroke=1)
+        c.setFillColor(colors.HexColor("#92400E"))
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(MARGIN + 10, 50, "Score / Note :   _________   /   10")
+        c.drawRightString(PAGE_WIDTH - MARGIN - 10, 50, "Date :  ____ / ____ / 20____")
+
+    c.setFillColor(colors.HexColor("#475569"))
+    c.setFont("Helvetica", 8.5)
+    c.drawCentredString(
+        PAGE_WIDTH / 2,
+        24,
+        f"Page {page_num} of 120 — Sunlight Bilingual Series | Primary {grade} {subject}"
+    )
+    c.restoreState()
+
+def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Dict[str, Any]]) -> bytes:
+    assert len(units) == 106, "Provide exactly 106 units to produce a strict 120-page book."
+    buffer = io.BytesIO()
+    c = canvas.Canvas(buffer, pagesize=letter)
+    c.setTitle(title)
+
+    # --- PAGE 1: SUNLIGHT TITLE PAGE ---
+    draw_sunlight_watermark(c, PAGE_WIDTH, PAGE_HEIGHT)
+    c.setFillColor(colors.HexColor("#B45309"))
+    c.setFont("Helvetica-Bold", 14)
+    c.drawCentredString(PAGE_WIDTH / 2, PAGE_HEIGHT - 135, "SUNLIGHT BILINGUAL EDUCATIONAL SERIES")
+
     c.setFillColor(colors.black)
-    c.setFont("Helvetica-Bold", 10)
-    c.drawString(MARGIN + 10, PAGE_HEIGHT - 175, unit["sample_text"])
-    draw_quant_diagram(c, MARGIN + 240, PAGE_HEIGHT - 220, unit["sample_diagram"])
+    c.setFont("Helvetica-Bold", 24)
+    c.drawCentredString(PAGE_WIDTH / 2, PAGE_HEIGHT - 180, title)
 
-    # 2x2 Grid of Vector Diagrams
-    positions = [
-        (MARGIN, PAGE_HEIGHT - 365),
-        (PAGE_WIDTH / 2 + 10, PAGE_HEIGHT - 365),
-        (MARGIN, PAGE_HEIGHT - 535),
-        (PAGE_WIDTH / 2 + 10, PAGE_HEIGHT - 535),
-    ]
-    for q, (qx, qy) in zip(unit["questions"], positions):
-        c.setFont("Helvetica-Bold", 11)
-        c.drawString(qx, qy + 68, f"Question {q['q_num']}")
-        draw_quant_diagram(c, qx + 12, qy + 5, q["diagram"])
-        c.setFont("Helvetica-Oblique", 9)
-        c.setFillColor(colors.HexColor("#475569"))
-        c.drawString(qx, qy - 16, f"({q['fr_note']})   Ans: ________")
+    c.setFont("Helvetica-Bold", 15)
+    c.setFillColor(colors.HexColor("#1E3A8A"))
+    c.drawCentredString(
+        PAGE_WIDTH / 2,
+        PAGE_HEIGHT - 215,
+        f"Primary {grade}  |  Primaire {grade} — English & French Edition"
+    )
+
+    c.setFillColor(colors.HexColor("#334155"))
+    c.setFont("Helvetica-Oblique", 11)
+    c.drawCentredString(
+        PAGE_WIDTH / 2,
+        PAGE_HEIGHT - 248,
+        "Designed for Francophone & Anglophone Families | Conçu pour les familles francophones et anglophones"
+    )
+    c.showPage()
+
+    # --- PAGE 2: COPYRIGHT & SERIES OVERVIEW ---
+    c.setFont("Helvetica-Bold", 13)
+    c.drawString(MARGIN, PAGE_HEIGHT - 95, f"{title} — Primary {grade} (120-Page KDP Edition)")
+    c.setFont("Helvetica", 10)
+    c.drawString(MARGIN, PAGE_HEIGHT - 120, "All rights reserved. Print-ready 8.5 x 11 in interior.")
+    c.drawString(MARGIN, PAGE_HEIGHT - 138, "Tous droits réservés. Édition bilingue anglais-français.")
+    c.drawString(MARGIN, PAGE_HEIGHT - 170, "Other standalone books in the Sunlight Bilingual Series (120 pages each):")
+    c.drawString(MARGIN + 15, PAGE_HEIGHT - 190, "• Sunlight Steps to Bilingual Verbal Reasoning — Primary 1 to Primary 5")
+    c.drawString(MARGIN + 15, PAGE_HEIGHT - 208, "• Sunlight Steps to Bilingual Quantitative Reasoning — Primary 1 to Primary 5")
+    _draw_page_footer(c, 2, grade, subject, show_score=False)
+    c.showPage()
+
+    # --- PAGES 3-4: BILINGUAL PARENT GUIDE (GUIDE DES PARENTS) ---
+    for guide_page in (3, 4):
+        draw_sunlight_watermark(c, PAGE_WIDTH, PAGE_HEIGHT)
+        c.setFillColor(colors.HexColor("#B45309"))
+        c.setFont("Helvetica-Bold", 16)
+        c.drawString(MARGIN, PAGE_HEIGHT - 70, f"Guide des Parents / Parent Guide (Part {guide_page - 2}/2)")
         c.setFillColor(colors.black)
-else:
-    # Verbal Reasoning Text Layout
-    c.setFillColor(colors.HexColor("#FEF9C3"))
-    c.rect(MARGIN, PAGE_HEIGHT - 190, PAGE_WIDTH - 2 * MARGIN, 34, fill=1, stroke=1)
-    c.setFillColor(colors.black)
-    c.setFont("Helvetica-Bold", 10)
-    c.drawString(MARGIN + 10, PAGE_HEIGHT - 177, f"Sample / Exemple :   {unit['sample_text']}")
+        c.setFont("Helvetica", 10.5)
+        lines = [
+            "FR : Ce cahier Sunlight aide les parents francophones à accompagner leurs enfants dans le",
+            f"programme anglophone de {subject} (Primary {grade}). Chaque page comporte :",
+            "  1. La consigne officielle en anglais (telle qu'elle apparaît aux évaluations).",
+            "  2. Sa traduction fidèle en français juste en dessous.",
+            "  3. Un encadré 'Astuce parent' expliquant la logique de l'exercice.",
+            "  4. Un exemple résolu (Sample / Exemple) avant les exercices d'entraînement.",
+            "",
+            "EN : How to use this book: Review the worked Sample with your child first,",
+            "read the French parent tip if needed, and verify answers in the Corrigé (Pages 111–120)."
+        ]
+        y = PAGE_HEIGHT - 115
+        for line in lines:
+            c.drawString(MARGIN, y, line)
+            y -= 22
+        _draw_page_footer(c, guide_page, grade, subject, show_score=False)
+        c.showPage()
 
-    y_q = PAGE_HEIGHT - 240
-    for q in unit["questions"]:
+    # --- PAGES 5-110: 106 SUNLIGHT EXERCISE UNITS ---
+    for idx, unit in enumerate(units, start=1):
+        page_num = idx + 4
+        draw_sunlight_watermark(c, PAGE_WIDTH, PAGE_HEIGHT)
+
+        # Top Sunlight Header Banner
+        c.setFillColor(colors.HexColor("#FEF3C7"))
+        c.setStrokeColor(colors.HexColor("#F59E0B"))
+        c.setLineWidth(1.2)
+        c.rect(MARGIN, PAGE_HEIGHT - 142, PAGE_WIDTH - 2 * MARGIN, 92, fill=1, stroke=1)
+
+        c.setFillColor(colors.HexColor("#92400E"))
         c.setFont("Helvetica-Bold", 12)
-        c.drawString(MARGIN, y_q, f"{q['q_num']}.   {q['prompt']}")
-        c.setFont("Helvetica-Oblique", 9)
-        c.setFillColor(colors.HexColor("#475569"))
-        c.drawString(MARGIN + 22, y_q - 18, q["fr_note"])
+        c.drawString(MARGIN + 10, PAGE_HEIGHT - 66, f"Exercise {idx}: {unit['title_en']}  |  Exercice {idx} : {unit['title_fr']}")
+
         c.setFillColor(colors.black)
-        y_q -= 95
+        c.setFont("Helvetica-Bold", 9.5)
+        c.drawString(MARGIN + 10, PAGE_HEIGHT - 86, f"EN: {unit['en_instruction']}")
+        c.setFont("Helvetica-Oblique", 9.5)
+        c.drawString(MARGIN + 10, PAGE_HEIGHT - 103, f"FR : {unit['fr_instruction']}")
+
+        c.setFont("Helvetica-Bold", 9)
+        c.setFillColor(colors.HexColor("#1E3A8A"))
+        c.drawString(MARGIN + 10, PAGE_HEIGHT - 124, unit["parent_guide_fr"])
+        c.setFillColor(colors.black)
+
+        # --- TRACK A: QUANTITATIVE REASONING LAYOUT ---
+        if unit.get("track") == "quantitative":
+            if "sample_diagram" in unit:
+                # Worked Diagram Sample Box
+                c.setFillColor(colors.HexColor("#FFFBEB"))
+                c.setStrokeColor(colors.HexColor("#CBD5E1"))
+                c.rect(MARGIN, PAGE_HEIGHT - 232, PAGE_WIDTH - 2 * MARGIN, 78, fill=1, stroke=1)
+                c.setFillColor(colors.black)
+                c.setFont("Helvetica-Bold", 10)
+                c.drawString(MARGIN + 12, PAGE_HEIGHT - 176, unit["sample_text"])
+                draw_quant_diagram(c, MARGIN + 275, PAGE_HEIGHT - 224, unit["sample_diagram"])
+
+                # 3 Columns x 2 Rows Grid (6 Diagram Questions)
+                col_positions = [MARGIN + 5, MARGIN + 180, MARGIN + 355]
+                row_positions = [PAGE_HEIGHT - 365, PAGE_HEIGHT - 545]
+                grid_coords = [(cx, ry) for ry in row_positions for cx in col_positions]
+
+                for q, (qx, qy) in zip(unit["questions"], grid_coords):
+                    c.setFont("Helvetica-Bold", 11)
+                    c.drawString(qx, qy + 72, f"{q['q_num']}.")
+                    draw_quant_diagram(c, qx + 16, qy + 8, q["diagram"])
+                    c.setFont("Helvetica-Oblique", 8.5)
+                    c.setFillColor(colors.HexColor("#475569"))
+                    c.drawString(qx + 10, qy - 14, q["fr_note"])
+                    c.setFillColor(colors.black)
+            else:
+                # Variable Substitution Layout (Exercise 7a)
+                c.setFillColor(colors.HexColor("#FFFBEB"))
+                c.setStrokeColor(colors.HexColor("#CBD5E1"))
+                c.rect(MARGIN, PAGE_HEIGHT - 190, PAGE_WIDTH - 2 * MARGIN, 36, fill=1, stroke=1)
+                c.setFillColor(colors.black)
+                c.setFont("Helvetica-Bold", 10.5)
+                c.drawString(MARGIN + 12, PAGE_HEIGHT - 176, f"Sample / Exemple :   {unit['sample_text']}")
+
+                y_q = PAGE_HEIGHT - 235
+                for q in unit["questions"]:
+                    c.setFont("Helvetica-Bold", 11.5)
+                    c.drawString(MARGIN + 8, y_q, f"{q['q_num']}.   {q['prompt']}")
+                    c.setFont("Helvetica-Oblique", 8.5)
+                    c.setFillColor(colors.HexColor("#475569"))
+                    c.drawString(MARGIN + 28, y_q - 16, q["fr_note"])
+                    c.setFillColor(colors.black)
+                    y_q -= 74
+
+        # --- TRACK B: VERBAL REASONING LAYOUT ---
+        else:
+            v_mode = unit.get("visual_mode", "text")
+
+            if v_mode in ("word_wheel", "digraph_grid"):
+                # Worked Wheel/Grid Sample Box
+                c.setFillColor(colors.HexColor("#FFFBEB"))
+                c.setStrokeColor(colors.HexColor("#CBD5E1"))
+                c.rect(MARGIN, PAGE_HEIGHT - 245, PAGE_WIDTH - 2 * MARGIN, 92, fill=1, stroke=1)
+                c.setFillColor(colors.black)
+                c.setFont("Helvetica-Bold", 10)
+                c.drawString(MARGIN + 12, PAGE_HEIGHT - 172, "Sample / Exemple :")
+
+                if v_mode == "word_wheel":
+                    sw = unit["sample_wheel"]
+                    draw_verbal_wheel(c, MARGIN + 150, PAGE_HEIGHT - 200, sw["center"], sw["outer"])
+                    sample_words = sw["words"]
+                else:
+                    sg = unit["sample_grid"]
+                    draw_digraph_grid(c, MARGIN + 108, PAGE_HEIGHT - 234, sg["digraph"], sg["letters"])
+                    sample_words = sg["words"]
+
+                # Display 6 sample words in 2 rows of 3
+                c.setFont("Helvetica-Bold", 10)
+                for w_idx, word in enumerate(sample_words[:6]):
+                    wx = MARGIN + 225 + (w_idx % 3) * 92
+                    wy = PAGE_HEIGHT - 190 - (w_idx // 3) * 26
+                    c.drawString(wx, wy, word)
+
+                # 3 Questions (Wheel or Grid on Left + 6 Blank Lines on Right)
+                y_q = PAGE_HEIGHT - 310
+                for q in unit["questions"]:
+                    c.setFont("Helvetica-Bold", 11)
+                    c.drawString(MARGIN + 6, y_q + 12, f"{q['q_num']}.")
+                    if v_mode == "word_wheel":
+                        qw = q["wheel"]
+                        draw_verbal_wheel(c, MARGIN + 72, y_q, qw["center"], qw["outer"])
+                    else:
+                        qg = q["grid"]
+                        draw_digraph_grid(c, MARGIN + 32, y_q - 32, qg["digraph"], qg["letters"])
+
+                    # 6 writing lines (2 rows x 3 columns)
+                    c.setFont("Helvetica", 11)
+                    for slot in range(6):
+                        lx = MARGIN + 145 + (slot % 3) * 122
+                        ly = y_q + 14 - (slot // 3) * 32
+                        c.drawString(lx, ly, "____________")
+
+                    c.setFont("Helvetica-Oblique", 8.5)
+                    c.setFillColor(colors.HexColor("#475569"))
+                    c.drawString(MARGIN + 145, y_q - 42, q["fr_note"])
+                    c.setFillColor(colors.black)
+                    y_q -= 142
+
+            else:
+                # Text-Based Verbal Units (Rhyming Pairs, Analogies, Odd One Out, Anagrams)
+                c.setFillColor(colors.HexColor("#FFFBEB"))
+                c.setStrokeColor(colors.HexColor("#CBD5E1"))
+                c.rect(MARGIN, PAGE_HEIGHT - 190, PAGE_WIDTH - 2 * MARGIN, 36, fill=1, stroke=1)
+                c.setFillColor(colors.black)
+                c.setFont("Helvetica-Bold", 10)
+                c.drawString(MARGIN + 12, PAGE_HEIGHT - 176, f"Sample / Exemple :   {unit['sample_text']}")
+
+                y_q = PAGE_HEIGHT - 245
+                for q in unit["questions"]:
+                    c.setFont("Helvetica-Bold", 11.5)
+                    c.drawString(MARGIN + 8, y_q, f"{q['q_num']}.   {q['prompt']}")
+                    c.setFont("Helvetica-Oblique", 9)
+                    c.setFillColor(colors.HexColor("#475569"))
+                    c.drawString(MARGIN + 26, y_q - 18, q["fr_note"])
+                    c.setFillColor(colors.black)
+                    y_q -= 105
+
+        _draw_page_footer(c, page_num, grade, subject, show_score=True)
+        c.showPage()
+
+    # --- PAGES 111-120: 10-PAGE BILINGUAL ANSWER KEY (CORRIGÉ) ---
+    units_per_key_page = 11
+    for key_idx in range(10):
+        page_num = 111 + key_idx
+        c.setFillColor(colors.HexColor("#B45309"))
+        c.setFont("Helvetica-Bold", 14)
+        c.drawString(MARGIN, PAGE_HEIGHT - 60, f"Answer Key / Corrigé — Part {key_idx + 1}/10")
+        c.setFillColor(colors.black)
+
+        start_u = key_idx * units_per_key_page
+        end_u = min(start_u + units_per_key_page, len(units))
+
+        y_k = PAGE_HEIGHT - 92
+        c.setFont("Helvetica", 8.5)
+        for u in units[start_u:end_u]:
+            ans_line = "  |  ".join([f"Q{q['q_num']}: {q['answer']}" for q in u["questions"]])
+            # Wrap long answer lines (such as 6-word wheel answers) cleanly
+            if len(ans_line) > 95:
+                mid = len(u["questions"]) // 2 or 1
+                part1 = "  |  ".join([f"Q{q['q_num']}: {q['answer']}" for q in u["questions"][:mid]])
+                part2 = "  |  ".join([f"Q{q['q_num']}: {q['answer']}" for q in u["questions"][mid:]])
+                c.drawString(MARGIN, y_k, f"Ex. {u['unit_number']}:  {part1}")
+                c.drawString(MARGIN + 38, y_k - 13, part2)
+                y_k -= 56
+            else:
+                c.drawString(MARGIN, y_k, f"Ex. {u['unit_number']}:  {ans_line}")
+                y_k -= 54
+
+        _draw_page_footer(c, page_num, grade, subject, show_score=False)
+        c.showPage()
+
+    c.save()
+    buffer.seek(0)
+    return buffer.read()
