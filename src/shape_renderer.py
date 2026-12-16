@@ -30,12 +30,10 @@ def draw_sunlight_watermark(c: Canvas, page_width: float, page_height: float) ->
     c.setFont("Helvetica", 8)
     c.drawCentredString(cx, cy - 10, "BILINGUAL SERIES")
     c.restoreState()
-
-
+    
 def _centered_text(c: Canvas, x: float, y: float, text: str, size: int = 11) -> None:
     c.setFont("Helvetica-Bold", size)
     c.drawCentredString(x, y - (size * 0.35), text)
-
 
 def draw_verbal_wheel(c: Canvas, cx: float, cy: float, center_letter: str, outer_letters: list[str]) -> None:
     """Draws the 8-spoke Letter Wheel for Verbal Reasoning."""
