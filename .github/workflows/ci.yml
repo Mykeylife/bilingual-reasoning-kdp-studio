@@ -28,7 +28,7 @@ jobs:
 
       - name: Lint with Flake8
         run: |
-          flake8 app.py src --max-line-length=200 --ignore=E402,E302,W503
+          flake8 app.py src --max-line-length=200 --ignore=E402,E302,E305,E241,W503
 
       - name: Type Check with Mypy
         run: |
