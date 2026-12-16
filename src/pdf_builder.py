@@ -77,24 +77,46 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
     )
     c.showPage()  # <--- END OF PAGE 1 (Place the new Page 2 Sommaire code right below this line)
 
-    # =========================================================================
-    # REPLACE EVERYTHING FROM `# --- PAGE 2: COPYRIGHT & SERIES OVERVIEW ---`
-    # DOWN TO `_draw_page_footer(c, 2, grade, subject, show_score=False)` + `c.showPage()`
-    # WITH THE NEW PAGE 2 BILINGUAL TABLE OF CONTENTS BLOCK
-    # =========================================================================
+    # --- PAGE 2: BILINGUAL TABLE OF CONTENTS (SOMMAIRE) ---
+    draw_sunlight_watermark(c, PAGE_WIDTH, PAGE_HEIGHT)
+    c.setFillColor(colors.HexColor("#B45309"))
+    c.setFont("Helvetica-Bold", 15)
+    c.drawString(MARGIN, PAGE_HEIGHT - 58, "Table of Contents  |  Sommaire (Pages 3 – 120)")
 
-    # --- PAGES 3-4: BILINGUAL PARENT GUIDE (GUIDE DES PARENTS) ---  <--- KEEP THIS LINE NEXT
-    for guide_page in (3, 4):
+    c.setFillColor(colors.black)
+    c.setFont("Helvetica-Bold", 8.5)
+    c.drawString(MARGIN, PAGE_HEIGHT - 78, "• Guide des Parents / Parent Guide .................... Pages 3 – 4")
+    c.drawRightString(PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 78, "• Answer Key / Corrigé ........... Pages 111 – 120")
 
-    # --- PAGE 2: COPYRIGHT & SERIES OVERVIEW ---
-    c.setFont("Helvetica-Bold", 13)
-    c.drawString(MARGIN, PAGE_HEIGHT - 95, f"{title} — Primary {grade} (120-Page KDP Edition)")
-    c.setFont("Helvetica", 10)
-    c.drawString(MARGIN, PAGE_HEIGHT - 120, "All rights reserved. Print-ready 8.5 x 11 in interior.")
-    c.drawString(MARGIN, PAGE_HEIGHT - 138, "Tous droits réservés. Édition bilingue anglais-français.")
-    c.drawString(MARGIN, PAGE_HEIGHT - 170, "Other standalone books in the Sunlight Bilingual Series (120 pages each):")
-    c.drawString(MARGIN + 15, PAGE_HEIGHT - 190, "• Sunlight Steps to Bilingual Verbal Reasoning — Primary 1 to Primary 5")
-    c.drawString(MARGIN + 15, PAGE_HEIGHT - 208, "• Sunlight Steps to Bilingual Quantitative Reasoning — Primary 1 to Primary 5")
+    c.setStrokeColor(colors.HexColor("#F59E0B"))
+    c.setLineWidth(1)
+    c.line(MARGIN, PAGE_HEIGHT - 86, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 86)
+
+    c.setFont("Helvetica", 7.3)
+    col_left_x = MARGIN
+    col_right_x = PAGE_WIDTH / 2 + 8
+    start_y = PAGE_HEIGHT - 102
+    row_step = 11.4
+
+    for idx, unit in enumerate(units):
+        page_num = idx + 5
+        ex_num = idx + 1
+        label = f"Ex. {ex_num}: {unit['title_en']} ({unit['title_fr']})"
+        if len(label) > 44:
+            label = label[:41] + "..."
+
+        if idx < 53:
+            x_pos = col_left_x
+            y_pos = start_y - idx * row_step
+            page_x = PAGE_WIDTH / 2 - 10
+        else:
+            x_pos = col_right_x
+            y_pos = start_y - (idx - 53) * row_step
+            page_x = PAGE_WIDTH - MARGIN
+
+        c.drawString(x_pos, y_pos, label)
+        c.drawRightString(page_x, y_pos, f"p. {page_num}")
+
     _draw_page_footer(c, 2, grade, subject, show_score=False)
     c.showPage()
 
