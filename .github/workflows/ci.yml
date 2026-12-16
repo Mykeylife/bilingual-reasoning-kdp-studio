@@ -32,7 +32,7 @@ jobs:
 
       - name: Type Check with Mypy
         run: |
-          mypy app.py src --ignore-missing-imports
+          mypy app.py src --explicit-package-bases --ignore-missing-imports
 
       - name: Verify All 5 Grade Datasets & 120-Page PDF Builders
         run: |
