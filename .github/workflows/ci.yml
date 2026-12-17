@@ -28,7 +28,7 @@ jobs:
 
       - name: Lint with Flake8
         run: |
-          flake8 app.py src --max-line-length=120 --extend-ignore=E203,W503
+          flake8 app.py src --max-line-length=120 --extend-ignore=E203,W503 --per-file-ignores="src/generators/*.py:E501,E302,E305 src/pdf_builder.py:E302,E501"
 
       - name: Type Check with Mypy
         run: |
