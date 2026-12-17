@@ -245,10 +245,6 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
                     c.setFillColor(colors.black)
             else:
                 c.setFillColor(colors.HexColor("#FFFBEB"))
-                    c.drawString(qx + 10, qy - 14, q["fr_note"])
-                    c.setFillColor(colors.black)
-            else:
-                c.setFillColor(colors.HexColor("#FFFBEB"))
                 c.setStrokeColor(colors.HexColor("#CBD5E1"))
                 c.rect(MARGIN, PAGE_HEIGHT - 190, PAGE_WIDTH - 2 * MARGIN, 36, fill=1, stroke=1)
                 c.setFillColor(colors.black)
