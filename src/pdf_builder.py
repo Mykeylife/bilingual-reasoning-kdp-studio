@@ -1,8 +1,10 @@
 import io
+import os
 from typing import List, Dict, Any
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib import colors
+from reportlab.lib.utils import ImageReader
 
 try:
     from src.shape_renderer import (
@@ -21,6 +23,34 @@ except ModuleNotFoundError:
 
 PAGE_WIDTH, PAGE_HEIGHT = letter  # 8.5 x 11 inches (612 x 792 pts)
 MARGIN = 45
+LOGO_PATH = os.path.join("assets", "mykeylife_logo.png")
+
+
+def _draw_mykeylife_opening_watermark(c: canvas.Canvas) -> None:
+    """Draws the custom Mykeylife Education logo watermark on Page 1."""
+    if not os.path.exists(LOGO_PATH):
+        draw_sunlight_watermark(c, PAGE_WIDTH, PAGE_HEIGHT)
+        return
+
+    c.saveState()
+    try:
+        c.setFillAlpha(0.14)
+    except AttributeError:
+        pass
+    logo_size = 300
+    x = (PAGE_WIDTH - logo_size) / 2
+    y = (PAGE_HEIGHT - logo_size) / 2 - 45
+    c.drawImage(
+        ImageReader(LOGO_PATH),
+        x,
+        y,
+        width=logo_size,
+        height=logo_size,
+        preserveAspectRatio=True,
+        mask="auto",
+    )
+    c.restoreState()
+
 
 def _draw_page_footer(c: canvas.Canvas, page_num: int, grade: int, subject: str, show_score: bool = True) -> None:
     """Draws the Sunlight footer bar and optional Score box."""
@@ -40,9 +70,10 @@ def _draw_page_footer(c: canvas.Canvas, page_num: int, grade: int, subject: str,
     c.drawCentredString(
         PAGE_WIDTH / 2,
         24,
-        f"Page {page_num} of 120 — Sunlight Bilingual Series | Primary {grade} {subject}"
+        f"Page {page_num} of 120 — Sunlight Bilingual Series | Primary {grade} {subject}",
     )
     c.restoreState()
+
 
 def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Dict[str, Any]]) -> bytes:
     assert len(units) == 106, "Provide exactly 106 units to produce a strict 120-page book."
@@ -50,32 +81,47 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
     c = canvas.Canvas(buffer, pagesize=letter)
     c.setTitle(title)
 
-    # --- PAGE 1: SUNLIGHT TITLE PAGE ---
-    draw_sunlight_watermark(c, PAGE_WIDTH, PAGE_HEIGHT)
+    # --- PAGE 1: OPENING TITLE PAGE WITH MYKEYLIFE EDUCATION WATERMARK ---
+    _draw_mykeylife_opening_watermark(c)
+
     c.setFillColor(colors.HexColor("#B45309"))
-    c.setFont("Helvetica-Bold", 14)
-    c.drawCentredString(PAGE_WIDTH / 2, PAGE_HEIGHT - 135, "SUNLIGHT BILINGUAL EDUCATIONAL SERIES")
+    c.setFont("Helvetica-Bold", 13)
+    c.drawCentredString(PAGE_WIDTH / 2, PAGE_HEIGHT - 120, "SUNLIGHT BILINGUAL EDUCATIONAL SERIES")
+
+    title_font_size = 20
+    while c.stringWidth(title, "Helvetica-Bold", title_font_size) > (PAGE_WIDTH - 2 * MARGIN) and title_font_size > 14:
+        title_font_size -= 1
 
     c.setFillColor(colors.black)
-    c.setFont("Helvetica-Bold", 24)
-    c.drawCentredString(PAGE_WIDTH / 2, PAGE_HEIGHT - 180, title)
+    c.setFont("Helvetica-Bold", title_font_size)
+    c.drawCentredString(PAGE_WIDTH / 2, PAGE_HEIGHT - 165, title)
 
-    c.setFont("Helvetica-Bold", 15)
+    c.setFont("Helvetica-Bold", 14)
     c.setFillColor(colors.HexColor("#1E3A8A"))
     c.drawCentredString(
         PAGE_WIDTH / 2,
-        PAGE_HEIGHT - 215,
-        f"Primary {grade}  |  Primaire {grade} — English & French Edition"
+        PAGE_HEIGHT - 198,
+        f"Primary {grade}  |  Primaire {grade} — English & French Edition",
     )
 
     c.setFillColor(colors.HexColor("#334155"))
-    c.setFont("Helvetica-Oblique", 11)
+    c.setFont("Helvetica-Oblique", 10.5)
     c.drawCentredString(
         PAGE_WIDTH / 2,
-        PAGE_HEIGHT - 248,
-        "Designed for Francophone & Anglophone Families | Conçu pour les familles francophones et anglophones"
+        PAGE_HEIGHT - 228,
+        "Designed for Francophone & Anglophone Families | Conçu pour les familles francophones et anglophones",
     )
-    c.showPage()  # <--- END OF PAGE 1 (Place the new Page 2 Sommaire code right below this line)
+
+    c.setStrokeColor(colors.HexColor("#F59E0B"))
+    c.setLineWidth(1.2)
+    c.line(PAGE_WIDTH / 2 - 140, 125, PAGE_WIDTH / 2 + 140, 125)
+    c.setFillColor(colors.HexColor("#0F172A"))
+    c.setFont("Helvetica-Bold", 13)
+    c.drawCentredString(PAGE_WIDTH / 2, 102, "By Michael Akinbode  |  Par Michael Akinbode")
+    c.setFillColor(colors.HexColor("#475569"))
+    c.setFont("Helvetica", 9.5)
+    c.drawCentredString(PAGE_WIDTH / 2, 84, "Mykeylife Education — Bilingual Curriculum & Publishing")
+    c.showPage()
 
     # --- PAGE 2: BILINGUAL TABLE OF CONTENTS (SOMMAIRE) ---
     draw_sunlight_watermark(c, PAGE_WIDTH, PAGE_HEIGHT)
@@ -137,7 +183,7 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
             "  4. Un exemple résolu (Sample / Exemple) avant les exercices d'entraînement.",
             "",
             "EN : How to use this book: Review the worked Sample with your child first,",
-            "read the French parent tip if needed, and verify answers in the Corrigé (Pages 111–120)."
+            "read the French parent tip if needed, and verify answers in the Corrigé (Pages 111–120).",
         ]
         y = PAGE_HEIGHT - 115
         for line in lines:
@@ -151,15 +197,17 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
         page_num = idx + 4
         draw_sunlight_watermark(c, PAGE_WIDTH, PAGE_HEIGHT)
 
-        # Top Sunlight Header Banner
         c.setFillColor(colors.HexColor("#FEF3C7"))
         c.setStrokeColor(colors.HexColor("#F59E0B"))
         c.setLineWidth(1.2)
         c.rect(MARGIN, PAGE_HEIGHT - 142, PAGE_WIDTH - 2 * MARGIN, 92, fill=1, stroke=1)
 
         c.setFillColor(colors.HexColor("#92400E"))
-        c.setFont("Helvetica-Bold", 12)
-        c.drawString(MARGIN + 10, PAGE_HEIGHT - 66, f"Exercise {idx}: {unit['title_en']}  |  Exercice {idx} : {unit['title_fr']}")
+        c.setFont("Helvetica-Bold", 11.5)
+        header_title = f"Exercise {idx}: {unit['title_en']}  |  Exercice {idx} : {unit['title_fr']}"
+        if len(header_title) > 78:
+            header_title = header_title[:75] + "..."
+        c.drawString(MARGIN + 10, PAGE_HEIGHT - 66, header_title)
 
         c.setFillColor(colors.black)
         c.setFont("Helvetica-Bold", 9.5)
@@ -175,7 +223,6 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
         # --- TRACK A: QUANTITATIVE REASONING LAYOUT ---
         if unit.get("track") == "quantitative":
             if "sample_diagram" in unit:
-                # Worked Diagram Sample Box
                 c.setFillColor(colors.HexColor("#FFFBEB"))
                 c.setStrokeColor(colors.HexColor("#CBD5E1"))
                 c.rect(MARGIN, PAGE_HEIGHT - 232, PAGE_WIDTH - 2 * MARGIN, 78, fill=1, stroke=1)
@@ -184,7 +231,6 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
                 c.drawString(MARGIN + 12, PAGE_HEIGHT - 176, unit["sample_text"])
                 draw_quant_diagram(c, MARGIN + 275, PAGE_HEIGHT - 224, unit["sample_diagram"])
 
-                # 3 Columns x 2 Rows Grid (6 Diagram Questions)
                 col_positions = [MARGIN + 5, MARGIN + 180, MARGIN + 355]
                 row_positions = [PAGE_HEIGHT - 365, PAGE_HEIGHT - 545]
                 grid_coords = [(cx, ry) for ry in row_positions for cx in col_positions]
@@ -198,7 +244,10 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
                     c.drawString(qx + 10, qy - 14, q["fr_note"])
                     c.setFillColor(colors.black)
             else:
-                # Variable Substitution Layout (Exercise 7a)
+                c.setFillColor(colors.HexColor("#FFFBEB"))
+                    c.drawString(qx + 10, qy - 14, q["fr_note"])
+                    c.setFillColor(colors.black)
+            else:
                 c.setFillColor(colors.HexColor("#FFFBEB"))
                 c.setStrokeColor(colors.HexColor("#CBD5E1"))
                 c.rect(MARGIN, PAGE_HEIGHT - 190, PAGE_WIDTH - 2 * MARGIN, 36, fill=1, stroke=1)
@@ -208,7 +257,7 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
 
                 y_q = PAGE_HEIGHT - 235
                 for q in unit["questions"]:
-                    c.setFont("Helvetica-Bold", 11.5)
+                    c.setFont("Helvetica-Bold", 11)
                     c.drawString(MARGIN + 8, y_q, f"{q['q_num']}.   {q['prompt']}")
                     c.setFont("Helvetica-Oblique", 8.5)
                     c.setFillColor(colors.HexColor("#475569"))
@@ -221,7 +270,6 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
             v_mode = unit.get("visual_mode", "text")
 
             if v_mode in ("word_wheel", "digraph_grid"):
-                # Worked Wheel/Grid Sample Box
                 c.setFillColor(colors.HexColor("#FFFBEB"))
                 c.setStrokeColor(colors.HexColor("#CBD5E1"))
                 c.rect(MARGIN, PAGE_HEIGHT - 245, PAGE_WIDTH - 2 * MARGIN, 92, fill=1, stroke=1)
@@ -238,14 +286,12 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
                     draw_digraph_grid(c, MARGIN + 108, PAGE_HEIGHT - 234, sg["digraph"], sg["letters"])
                     sample_words = sg["words"]
 
-                # Display 6 sample words in 2 rows of 3
                 c.setFont("Helvetica-Bold", 10)
                 for w_idx, word in enumerate(sample_words[:6]):
                     wx = MARGIN + 225 + (w_idx % 3) * 92
                     wy = PAGE_HEIGHT - 190 - (w_idx // 3) * 26
                     c.drawString(wx, wy, word)
 
-                # 3 Questions (Wheel or Grid on Left + 6 Blank Lines on Right)
                 y_q = PAGE_HEIGHT - 310
                 for q in unit["questions"]:
                     c.setFont("Helvetica-Bold", 11)
@@ -257,7 +303,6 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
                         qg = q["grid"]
                         draw_digraph_grid(c, MARGIN + 32, y_q - 32, qg["digraph"], qg["letters"])
 
-                    # 6 writing lines (2 rows x 3 columns)
                     c.setFont("Helvetica", 11)
                     for slot in range(6):
                         lx = MARGIN + 145 + (slot % 3) * 122
@@ -271,7 +316,6 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
                     y_q -= 142
 
             else:
-                # Text-Based Verbal Units (Rhyming Pairs, Analogies, Odd One Out, Anagrams)
                 c.setFillColor(colors.HexColor("#FFFBEB"))
                 c.setStrokeColor(colors.HexColor("#CBD5E1"))
                 c.rect(MARGIN, PAGE_HEIGHT - 190, PAGE_WIDTH - 2 * MARGIN, 36, fill=1, stroke=1)
@@ -281,7 +325,7 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
 
                 y_q = PAGE_HEIGHT - 245
                 for q in unit["questions"]:
-                    c.setFont("Helvetica-Bold", 11.5)
+                    c.setFont("Helvetica-Bold", 11)
                     c.drawString(MARGIN + 8, y_q, f"{q['q_num']}.   {q['prompt']}")
                     c.setFont("Helvetica-Oblique", 9)
                     c.setFillColor(colors.HexColor("#475569"))
@@ -308,7 +352,6 @@ def build_120_page_workbook(title: str, subject: str, grade: int, units: List[Di
         c.setFont("Helvetica", 8.5)
         for u in units[start_u:end_u]:
             ans_line = "  |  ".join([f"Q{q['q_num']}: {q['answer']}" for q in u["questions"]])
-            # Wrap long answer lines (such as 6-word wheel answers) cleanly
             if len(ans_line) > 95:
                 mid = len(u["questions"]) // 2 or 1
                 part1 = "  |  ".join([f"Q{q['q_num']}: {q['answer']}" for q in u["questions"][:mid]])
