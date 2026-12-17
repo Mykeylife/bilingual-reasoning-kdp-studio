@@ -33,8 +33,12 @@ def draw_sunlight_watermark(c: Canvas, page_width: float, page_height: float) ->
 
 
 def _centered_text(c: Canvas, x: float, y: float, text: str, size: int | float = 11) -> None:
+    """Renders centered text, leaving blank spaces instead of '[?]' for student answers."""
+    clean_text = str(text).strip()
+    if clean_text in ("", "[?]", "?"):
+        return
     c.setFont("Helvetica-Bold", size)
-    c.drawCentredString(x, y - (size * 0.35), text)
+    c.drawCentredString(x, y - (size * 0.35), clean_text)
 
 
 def draw_verbal_wheel(c: Canvas, cx: float, cy: float, center_letter: str, outer_letters: list[str]) -> None:
@@ -103,8 +107,22 @@ def draw_digraph_grid(c: Canvas, x: float, y: float, digraph: str, letters: list
     c.restoreState()
 
 
+def _draw_polygon(c: Canvas, cx: float, cy: float, radius: float, sides: int, rotation_deg: float = 90) -> None:
+    path = c.beginPath()
+    for i in range(sides):
+        angle = math.radians(rotation_deg + i * (360 / sides))
+        px = cx + radius * math.cos(angle)
+        py = cy + radius * math.sin(angle)
+        if i == 0:
+            path.moveTo(px, py)
+        else:
+            path.lineTo(px, py)
+    path.close()
+    c.drawPath(path, fill=1, stroke=1)
+
+
 def draw_quant_diagram(c: Canvas, x: float, y: float, diagram: Dict[str, Any]) -> None:
-    """Draws Quantitative Reasoning vector puzzles."""
+    """Draws Quantitative Reasoning vector puzzles, shapes, fractions, multiplication, and division."""
     c.saveState()
     c.setLineWidth(1.3)
     c.setStrokeColor(colors.black)
@@ -168,5 +186,58 @@ def draw_quant_diagram(c: Canvas, x: float, y: float, diagram: Dict[str, Any]) -
         _centered_text(c, left_cx, cy, diagram["left"], size=9.5)
         _centered_text(c, mid_x + 17, cy, diagram["center"], size=9.5)
         _centered_text(c, right_cx, cy, diagram["right"], size=9.5)
+
+    elif dtype == "shape_id":
+        shape_name = diagram.get("shape_name", "circle")
+        cx, cy = x + 54, y + 36
+        c.setFillColor(colors.HexColor("#FEF9C3"))
+        if shape_name == "circle":
+            c.circle(cx, cy, 22, fill=1, stroke=1)
+        elif shape_name == "square":
+            c.rect(cx - 20, cy - 20, 40, 40, fill=1, stroke=1)
+        elif shape_name == "rectangle":
+            c.rect(cx - 28, cy - 15, 56, 30, fill=1, stroke=1)
+        elif shape_name == "triangle":
+            _draw_polygon(c, cx, cy - 3, 24, 3, 90)
+        elif shape_name == "pentagon":
+            _draw_polygon(c, cx, cy, 22, 5, 90)
+        elif shape_name == "hexagon":
+            _draw_polygon(c, cx, cy, 22, 6, 30)
+        elif shape_name == "cube":
+            c.rect(cx - 18, cy - 18, 28, 28, fill=1, stroke=1)
+            c.line(cx - 18, cy + 10, cx - 8, cy + 20)
+            c.line(cx + 10, cy + 10, cx + 20, cy + 20)
+            c.line(cx + 10, cy - 18, cx + 20, cy - 8)
+            c.line(cx - 8, cy + 20, cx + 20, cy + 20)
+            c.line(cx + 20, cy + 20, cx + 20, cy - 8)
+        elif shape_name == "cylinder":
+            c.rect(cx - 16, cy - 16, 32, 32, fill=1, stroke=1)
+            c.ellipse(cx - 16, cy + 10, cx + 16, cy + 22, fill=1, stroke=1)
+            c.ellipse(cx - 16, cy - 22, cx + 16, cy - 10, fill=0, stroke=1)
+        c.setFillColor(colors.black)
+        _centered_text(c, cx, y + 4, diagram.get("label", ""), size=9)
+
+    elif dtype == "fraction_bar":
+        total_parts = max(2, int(diagram.get("denominator", 4)))
+        shaded_parts = max(0, min(total_parts, int(diagram.get("numerator", 1))))
+        bar_w, bar_h = 96, 24
+        part_w = bar_w / total_parts
+        start_x, start_y = x + 6, y + 26
+        for i in range(total_parts):
+            c.setFillColor(colors.HexColor("#F59E0B") if i < shaded_parts else colors.white)
+            c.rect(start_x + i * part_w, start_y, part_w, bar_h, fill=1, stroke=1)
+        c.setFillColor(colors.black)
+        _centered_text(c, x + 54, y + 10, diagram.get("label", ""), size=10)
+
+    elif dtype == "mult_box":
+        c.setFillColor(colors.HexColor("#FEF9C3"))
+        c.circle(x + 22, y + 32, 15, fill=1, stroke=1)
+        c.setFillColor(colors.white)
+        c.circle(x + 54, y + 32, 15, fill=1, stroke=1)
+        c.rect(x + 76, y + 18, 30, 28, fill=1, stroke=1)
+        c.setFillColor(colors.black)
+        _centered_text(c, x + 22, y + 32, diagram.get("left", ""), size=9.5)
+        _centered_text(c, x + 54, y + 32, diagram.get("mid", ""), size=9.5)
+        _centered_text(c, x + 91, y + 32, diagram.get("right", ""), size=9.5)
 
     c.restoreState()
