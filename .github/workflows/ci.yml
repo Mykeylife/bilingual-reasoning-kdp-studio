@@ -28,11 +28,11 @@ jobs:
 
       - name: Lint with Flake8
         run: |
-          flake8 app.py src --max-line-length=200 --ignore=E402,E302,E305,E241,W293,W503
+          flake8 app.py src --max-line-length=120 --extend-ignore=E203,W503
 
       - name: Type Check with Mypy
         run: |
-          mypy app.py src --explicit-package-bases --ignore-missing-imports --disable-error-code=no-redef
+          mypy app.py src --explicit-package-bases --ignore-missing-imports
 
       - name: Verify All 5 Grade Datasets & 120-Page PDF Builders
         run: |
