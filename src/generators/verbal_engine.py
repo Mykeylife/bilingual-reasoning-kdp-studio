@@ -1,215 +1,120 @@
 import json
 import random
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Tuple
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
-GRADE_POOLS: Dict[int, Dict[str, List[Dict[str, Any]]]] = {
-    1: {
-        "wheels": [
-            {"center": "A", "outer": ["C", "T", "M", "N", "P", "R", "S", "B"], "words": ["CAT", "MAT", "MAN", "PAN", "RAN", "SAT"], "fr": "Formez 6 mots courts contenant la lettre A."},
-            {"center": "E", "outer": ["P", "N", "T", "H", "B", "D", "R", "M"], "words": ["PEN", "TEN", "HEN", "MEN", "BED", "RED"], "fr": "Formez 6 mots contenant la lettre E."},
-            {"center": "I", "outer": ["P", "G", "B", "N", "S", "T", "F", "H"], "words": ["PIG", "BIG", "PIN", "BIN", "SIT", "HIT"], "fr": "Formez 6 mots contenant la lettre I."},
-            {"center": "O", "outer": ["D", "G", "P", "T", "H", "B", "X", "F"], "words": ["DOG", "POT", "HOT", "BOX", "FOX", "TOP"], "fr": "Formez 6 mots contenant la lettre O."},
-            {"center": "U", "outer": ["S", "N", "C", "P", "R", "B", "G", "M"], "words": ["SUN", "CUP", "RUN", "BUN", "BUG", "MUG"], "fr": "Formez 6 mots contenant la lettre U."},
-            {"center": "B", "outer": ["A", "T", "E", "D", "I", "G", "O", "X"], "words": ["BAT", "BED", "BIG", "BOX", "BAG", "BIT"], "fr": "Formez 6 mots commençant par B."},
-            {"center": "C", "outer": ["A", "P", "U", "T", "O", "W", "R", "N"], "words": ["CAP", "CUP", "CAT", "CUT", "COW", "CAN"], "fr": "Formez 6 mots commençant par C."},
-            {"center": "D", "outer": ["A", "Y", "O", "G", "I", "G", "E", "N"], "words": ["DAY", "DOG", "DIG", "DEN", "DAD", "DOT"], "fr": "Formez 6 mots commençant par D."},
-            {"center": "F", "outer": ["A", "N", "T", "U", "O", "X", "I", "G"], "words": ["FAN", "FAT", "FUN", "FOX", "FIG", "FIT"], "fr": "Formez 6 mots commençant par F."},
-            {"center": "H", "outer": ["A", "T", "E", "N", "I", "M", "O", "P"], "words": ["HAT", "HEN", "HIM", "HOP", "HOT", "HIT"], "fr": "Formez 6 mots commençant par H."},
-            {"center": "M", "outer": ["A", "P", "E", "N", "U", "D", "O", "T"], "words": ["MAP", "MEN", "MUD", "MOP", "MAT", "MET"], "fr": "Formez 6 mots commençant par M."},
-            {"center": "P", "outer": ["A", "N", "E", "T", "I", "N", "O", "D"], "words": ["PAN", "PET", "PIN", "POD", "PAT", "POT"], "fr": "Formez 6 mots commençant par P."},
-            {"center": "R", "outer": ["A", "T", "E", "D", "U", "G", "O", "B"], "words": ["RAT", "RED", "RUG", "ROB", "RAN", "ROT"], "fr": "Formez 6 mots commençant par R."},
-            {"center": "S", "outer": ["A", "D", "I", "X", "O", "B", "U", "M"], "words": ["SAD", "SIX", "SOB", "SUM", "SAT", "SIT"], "fr": "Formez 6 mots commençant par S."},
-            {"center": "T", "outer": ["A", "P", "E", "N", "I", "N", "O", "Y"], "words": ["TAP", "TEN", "TIN", "TOY", "TAN", "TOP"], "fr": "Formez 6 mots commençant par T."},
-            {"center": "W", "outer": ["A", "G", "E", "T", "I", "N", "O", "N"], "words": ["WAG", "WET", "WIN", "WON", "WAR", "WEB"], "fr": "Formez 6 mots commençant par W."},
-            {"center": "G", "outer": ["A", "P", "E", "T", "O", "D", "U", "M"], "words": ["GAP", "GET", "GOD", "GUM", "GAS", "GOT"], "fr": "Formez 6 mots commençant par G."},
-            {"center": "L", "outer": ["A", "P", "E", "G", "I", "P", "O", "T"], "words": ["LAP", "LEG", "LIP", "LOT", "LAD", "LET"], "fr": "Formez 6 mots commençant par L."},
-            {"center": "N", "outer": ["A", "P", "E", "T", "O", "D", "U", "T"], "words": ["NAP", "NET", "NOD", "NUT", "NOT", "NUN"], "fr": "Formez 6 mots commençant par N."},
-        ],
-        "grids": [
-            {"digraph": "ch", "letters": ["a", "t", "i", "n", "o", "p", "u", "g"], "words": ["chat", "chin", "chop", "chug", "chip", "chap"], "fr": "Formez 6 mots simples avec 'ch'."},
-            {"digraph": "sh", "letters": ["i", "p", "o", "t", "u", "d", "e", "n"], "words": ["ship", "shop", "shut", "shed", "shin", "shot"], "fr": "Formez 6 mots simples avec 'sh'."},
-            {"digraph": "th", "letters": ["i", "n", "a", "t", "e", "m", "u", "d"], "words": ["thin", "that", "them", "thud", "this", "then"], "fr": "Formez 6 mots simples avec 'th'."},
-            {"digraph": "wh", "letters": ["a", "t", "e", "n", "i", "p", "o", "y"], "words": ["what", "when", "whip", "why", "who", "whit"], "fr": "Formez 6 mots simples avec 'wh'."},
-            {"digraph": "bl", "letters": ["a", "t", "o", "w", "u", "e", "i", "d"], "words": ["blot", "blow", "blue", "bled", "blob", "blur"], "fr": "Formez 6 mots commençant par 'bl'."},
-            {"digraph": "cl", "letters": ["a", "p", "i", "p", "o", "g", "u", "b"], "words": ["clap", "clip", "clog", "club", "clam", "clad"], "fr": "Formez 6 mots commençant par 'cl'."},
-            {"digraph": "fl", "letters": ["a", "g", "i", "p", "o", "w", "y", "t"], "words": ["flag", "flip", "flow", "fly", "flat", "fled"], "fr": "Formez 6 mots commençant par 'fl'."},
-            {"digraph": "pl", "letters": ["a", "n", "o", "t", "u", "g", "y", "m"], "words": ["plan", "plot", "plug", "play", "plum", "plus"], "fr": "Formez 6 mots commençant par 'pl'."},
-            {"digraph": "sl", "letters": ["a", "p", "i", "d", "o", "t", "e", "g"], "words": ["slap", "slid", "slot", "sled", "slip", "slug"], "fr": "Formez 6 mots commençant par 'sl'."},
-            {"digraph": "br", "letters": ["a", "n", "i", "m", "o", "w", "e", "d"], "words": ["bran", "brim", "brow", "bred", "brat", "brig"], "fr": "Formez 6 mots commençant par 'br'."},
-            {"digraph": "cr", "letters": ["a", "b", "i", "b", "o", "p", "y", "w"], "words": ["crab", "crib", "crop", "cry", "crow", "cram"], "fr": "Formez 6 mots commençant par 'cr'."},
-            {"digraph": "dr", "letters": ["a", "g", "i", "p", "o", "p", "u", "m"], "words": ["drag", "drip", "drop", "drum", "draw", "drew"], "fr": "Formez 6 mots commençant par 'dr'."},
-            {"digraph": "fr", "letters": ["o", "g", "y", "e", "t", "a", "m", "i"], "words": ["frog", "fry", "fret", "from", "fray", "free"], "fr": "Formez 6 mots commençant par 'fr'."},
-            {"digraph": "gr", "letters": ["a", "b", "i", "n", "o", "w", "e", "y"], "words": ["grab", "grin", "grow", "grey", "grid", "grim"], "fr": "Formez 6 mots commençant par 'gr'."},
-            {"digraph": "tr", "letters": ["a", "p", "i", "p", "o", "t", "y", "e"], "words": ["trap", "trip", "trot", "try", "tree", "trim"], "fr": "Formez 6 mots commençant par 'tr'."},
-            {"digraph": "sp", "letters": ["a", "n", "i", "n", "o", "t", "u", "d"], "words": ["span", "spin", "spot", "spud", "spat", "sped"], "fr": "Formez 6 mots commençant par 'sp'."},
-            {"digraph": "st", "letters": ["a", "r", "e", "p", "o", "p", "u", "d"], "words": ["star", "step", "stop", "stud", "stem", "stir"], "fr": "Formez 6 mots commençant par 'st'."},
-            {"digraph": "sw", "letters": ["a", "m", "i", "m", "o", "n", "a", "n"], "words": ["swam", "swim", "swan", "swap", "sway", "swob"], "fr": "Formez 6 mots commençant par 'sw'."},
-            {"digraph": "sk", "letters": ["i", "p", "y", "n", "t", "a", "m", "o"], "words": ["skip", "sky", "skin", "skit", "skim", "skid"], "fr": "Formez 6 mots commençant par 'sk'."},
-        ],
-        "rhymes": [
-            {"p1": "cat, bat", "p2": "hat, mat", "q": "rat", "ans": "sat", "fr": "Trouvez un mot qui rime en '-at'."},
-            {"p1": "pen, ten", "p2": "men, hen", "q": "den", "ans": "yen", "fr": "Trouvez un mot qui rime en '-en'."},
-            {"p1": "pig, big", "p2": "dig, fig", "q": "wig", "ans": "jig", "fr": "Trouvez un mot qui rime en '-ig'."},
-            {"p1": "dog, log", "p2": "fog, hog", "q": "jog", "ans": "bog", "fr": "Trouvez un mot qui rime en '-og'."},
-            {"p1": "sun, run", "p2": "fun, bun", "q": "gun", "ans": "nun", "fr": "Trouvez un mot qui rime en '-un'."},
-            {"p1": "pan, man", "p2": "can, fan", "q": "ran", "ans": "van", "fr": "Trouvez un mot qui rime en '-an'."},
-            {"p1": "bed, red", "p2": "fed, led", "q": "wed", "ans": "shed", "fr": "Trouvez un mot qui rime en '-ed'."},
-            {"p1": "pin, tin", "p2": "win, bin", "q": "fin", "ans": "chin", "fr": "Trouvez un mot qui rime en '-in'."},
-            {"p1": "pot, hot", "p2": "cot, dot", "q": "lot", "ans": "not", "fr": "Trouvez un mot qui rime en '-ot'."},
-            {"p1": "cup, pup", "p2": "up, sup", "q": "hut", "ans": "cut", "fr": "Trouvez un mot qui rime en '-ut'."},
-            {"p1": "cap, map", "p2": "tap, nap", "q": "lap", "ans": "gap", "fr": "Trouvez un mot qui rime en '-ap'."},
-            {"p1": "pet, net", "p2": "wet, jet", "q": "set", "ans": "get", "fr": "Trouvez un mot qui rime en '-et'."},
-            {"p1": "sit, hit", "p2": "bit, fit", "q": "kit", "ans": "pit", "fr": "Trouvez un mot qui rime en '-it'."},
-            {"p1": "box, fox", "p2": "ox, pox", "q": "hop", "ans": "top", "fr": "Trouvez un mot qui rime en '-op'."},
-            {"p1": "bug, rug", "p2": "mug, hug", "q": "jug", "ans": "dug", "fr": "Trouvez un mot qui rime en '-ug'."},
-            {"p1": "bag, rag", "p2": "tag, wag", "q": "lag", "ans": "nag", "fr": "Trouvez un mot qui rime en '-ag'."},
-            {"p1": "lip, tip", "p2": "dip, sip", "q": "hip", "ans": "zip", "fr": "Trouvez un mot qui rime en '-ip'."},
-            {"p1": "bat, bet", "p2": "sat, set", "q": "mat", "ans": "met", "fr": "Changez la voyelle 'a' en 'e'."},
-            {"p1": "hit, hat", "p2": "sit, sat", "q": "pit", "ans": "pat", "fr": "Changez la voyelle 'i' en 'a'."},
-            {"p1": "dig, dog", "p2": "fig, fog", "q": "big", "ans": "bog", "fr": "Changez la voyelle 'i' en 'o'."},
-            {"p1": "pen, pan", "p2": "men, man", "q": "ten", "ans": "tan", "fr": "Changez la voyelle 'e' en 'a'."},
-            {"p1": "pit, pot", "p2": "lit, lot", "q": "hit", "ans": "hot", "fr": "Changez la voyelle 'i' en 'o'."},
-            {"p1": "bad, bed", "p2": "lad, led", "q": "sad", "ans": "fed", "fr": "Changez la voyelle 'a' en 'e'."},
-            {"p1": "fan, fin", "p2": "pan, pin", "q": "tan", "ans": "tin", "fr": "Changez la voyelle 'a' en 'i'."},
-            {"p1": "cut, cat", "p2": "hut, hat", "q": "but", "ans": "bat", "fr": "Changez la voyelle 'u' en 'a'."},
-            {"p1": "top, tap", "p2": "mop, map", "q": "cop", "ans": "cap", "fr": "Changez la voyelle 'o' en 'a'."},
-            {"p1": "leg, log", "p2": "beg, bog", "q": "peg", "ans": "fog", "fr": "Changez la voyelle 'e' en 'o'."},
-            {"p1": "day, say", "p2": "may, way", "q": "pay", "ans": "lay", "fr": "Trouvez un mot qui rime en '-ay'."},
-            {"p1": "boy, toy", "p2": "joy, soy", "q": "cow", "ans": "now", "fr": "Trouvez un mot qui rime en '-ow'."},
-            {"p1": "see, bee", "p2": "tree, free", "q": "fee", "ans": "knee", "fr": "Trouvez un mot qui rime en '-ee'."},
-            {"p1": "car, far", "p2": "jar, star", "q": "bar", "ans": "tar", "fr": "Trouvez un mot qui rime en '-ar'."},
-            {"p1": "all, ball", "p2": "call, fall", "q": "tall", "ans": "wall", "fr": "Trouvez un mot qui rime en '-all'."},
-            {"p1": "ill, hill", "p2": "fill, mill", "q": "pill", "ans": "will", "fr": "Trouvez un mot qui rime en '-ill'."},
-            {"p1": "old, bold", "p2": "cold, fold", "q": "gold", "ans": "hold", "fr": "Trouvez un mot qui rime en '-old'."},
-            {"p1": "book, cook", "p2": "look, took", "q": "hook", "ans": "shook", "fr": "Trouvez un mot qui rime en '-ook'."},
-            {"p1": "rain, pain", "p2": "train, main", "q": "gain", "ans": "vain", "fr": "Trouvez un mot qui rime en '-ain'."},
-            {"p1": "ring, sing", "p2": "king, wing", "q": "bring", "ans": "thing", "fr": "Trouvez un mot qui rime en '-ing'."},
-        ]
-    }
+ALPHABET_26 = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+VOWELS = {"A", "E", "I", "O", "U"}
+
+WORD_LENGTH_BANK: Dict[int, List[Tuple[str, str, str]]] = {
+    2: [
+        ("A _", "AT", "Préposition 'à / chez'"),
+        ("I _", "IN", "Préposition 'dans'"),
+        ("O _", "ON", "Préposition 'sur'"),
+        ("U _", "UP", "Adverbe 'en haut'"),
+        ("G _", "GO", "Verbe 'aller'"),
+        ("M _", "MY", "Adjectif 'mon / ma'"),
+        ("W _", "WE", "Pronom 'nous'"),
+        ("H _", "HE", "Pronom 'il'"),
+    ],
+    3: [
+        ("C _ T", "CAT", "Animal : le chat"),
+        ("D _ G", "DOG", "Animal : le chien"),
+        ("S _ N", "SUN", "Astre : le soleil"),
+        ("P _ N", "PEN", "Objet : le stylo"),
+        ("B _ X", "BOX", "Objet : la boîte"),
+        ("H _ T", "HAT", "Vêtement : le chapeau"),
+        ("C _ P", "CUP", "Objet : la tasse"),
+        ("B _ D", "BED", "Meuble : le lit"),
+    ],
+    4: [
+        ("B _ _ K", "BOOK", "Objet : le livre"),
+        ("F _ _ H", "FISH", "Animal : le poisson"),
+        ("S _ _ R", "STAR", "Astre : l'étoile"),
+        ("T _ _ E", "TREE", "Nature : l'arbre"),
+        ("M _ _ N", "MOON", "Astre : la lune"),
+        ("B _ _ D", "BIRD", "Animal : l'oiseau"),
+        ("D _ _ R", "DOOR", "Maison : la porte"),
+        ("M _ _ K", "MILK", "Boisson : le lait"),
+    ],
+    5: [
+        ("A P _ L E", "APPLE", "Fruit : la pomme"),
+        ("T R _ I N", "TRAIN", "Transport : le train"),
+        ("H O _ S E", "HOUSE", "Lieu : la maison"),
+        ("C H _ I R", "CHAIR", "Meuble : la chaise"),
+        ("W A _ E R", "WATER", "Boisson : l'eau"),
+        ("S H _ E P", "SHEEP", "Animal : le mouton"),
+        ("T I _ E R", "TIGER", "Animal : le tigre"),
+        ("B R _ A D", "BREAD", "Aliment : le pain"),
+    ],
 }
 
-# Build Primary 2 through 5 pools with escalating 4-to-7 letter vocabulary
-def _build_grade_pools() -> Dict[int, Dict[str, List[Dict[str, Any]]]]:
-    pools = {1: GRADE_POOLS[1]}
-    grade_specs = {
-        2: ("4-letter words", [
-            ("B", ["O", "O", "K", "A", "L", "E", "R", "N"], ["BOOK", "BALL", "BEAR", "BOAT", "BONE", "BORN"]),
-            ("C", ["A", "K", "E", "O", "L", "D", "R", "N"], ["CAKE", "COLD", "CARD", "CARE", "CONE", "CORN"]),
-            ("D", ["O", "O", "R", "U", "C", "K", "E", "S"], ["DOOR", "DUCK", "DESK", "DARK", "DEER", "DUSK"]),
-            ("F", ["I", "S", "H", "A", "R", "M", "O", "D"], ["FISH", "FARM", "FOOD", "FAST", "FIND", "FIRM"]),
-            ("G", ["O", "A", "T", "I", "R", "L", "D", "E"], ["GOAT", "GIRL", "GOLD", "GATE", "GAME", "GIFT"]),
-            ("H", ["A", "N", "D", "O", "M", "E", "L", "P"], ["HAND", "HOME", "HELP", "HEAD", "HILL", "HOPE"]),
-            ("K", ["I", "N", "G", "T", "E", "E", "P", "D"], ["KING", "KITE", "KEEP", "KIND", "KICK", "KNEE"]),
-            ("L", ["A", "M", "P", "E", "A", "F", "I", "O"], ["LAMP", "LEAF", "LION", "LAKE", "LAND", "LINE"]),
-            ("M", ["I", "L", "K", "O", "O", "N", "A", "E"], ["MILK", "MOON", "MAKE", "MIND", "MASK", "MEAT"]),
-            ("N", ["A", "M", "E", "E", "S", "T", "O", "I"], ["NAME", "NEST", "NOSE", "NICE", "NEAT", "NOON"]),
-            ("P", ["A", "R", "K", "L", "Y", "E", "G", "O"], ["PARK", "PLAY", "PAGE", "PAIN", "PAIR", "PATH"]),
-            ("R", ["A", "I", "N", "I", "C", "E", "O", "D"], ["RAIN", "RICE", "ROAD", "RING", "ROCK", "ROOM"]),
-            ("S", ["A", "N", "D", "E", "E", "D", "I", "G"], ["SAND", "SEED", "SING", "SHIP", "SHOP", "STAR"]),
-            ("T", ["R", "E", "E", "A", "I", "N", "M", "E"], ["TREE", "TAIL", "TIME", "TEAM", "TENT", "TOWN"]),
-            ("W", ["A", "L", "L", "I", "N", "D", "O", "R"], ["WALL", "WIND", "WORD", "WALK", "WARM", "WASH"]),
-            ("S", ["O", "A", "P", "U", "I", "T", "N", "G"], ["SOAP", "SUIT", "SONG", "SOFT", "SOIL", "SORT"]),
-            ("C", ["O", "A", "T", "I", "T", "Y", "M", "B"], ["COAT", "CITY", "COMB", "CAMP", "CART", "CLAY"]),
-            ("B", ["I", "R", "D", "L", "U", "E", "N", "D"], ["BIRD", "BLUE", "BAND", "BANK", "BARK", "BATH"]),
-            ("F", ["R", "O", "G", "A", "C", "E", "L", "G"], ["FROG", "FACE", "FLAG", "FALL", "FEAR", "FEET"]),
-        ]),
-        3: ("5-letter words", [
-            ("A", ["P", "P", "L", "E", "N", "G", "R", "O"], ["APPLE", "ANGEL", "APRON", "ARROW", "ACTOR", "ALARM"]),
-            ("B", ["R", "E", "A", "D", "I", "C", "K", "L"], ["BREAD", "BRICK", "BLACK", "BLIND", "BLOOD", "BRAIN"]),
-            ("C", ["H", "A", "I", "R", "L", "O", "U", "D"], ["CHAIR", "CLOUD", "CLEAN", "CLOCK", "CLOTH", "CROWN"]),
-            ("D", ["R", "E", "A", "M", "I", "N", "K", "S"], ["DREAM", "DRINK", "DANCE", "DIRTY", "DOUBT", "DRESS"]),
-            ("E", ["A", "R", "T", "H", "G", "L", "E", "M"], ["EARTH", "EAGLE", "EMPTY", "ENEMY", "ENTER", "EQUAL"]),
-            ("F", ["I", "E", "L", "D", "L", "O", "R", "U"], ["FIELD", "FLOOR", "FLAME", "FLESH", "FLOAT", "FRUIT"]),
-            ("G", ["R", "A", "S", "S", "E", "E", "N", "I"], ["GRASS", "GREEN", "GIANT", "GLASS", "GLOVE", "GRAIN"]),
-            ("H", ["O", "U", "S", "E", "A", "R", "T", "V"], ["HOUSE", "HEART", "HEAVY", "HONEY", "HORSE", "HOTEL"]),
-            ("L", ["E", "M", "O", "N", "I", "G", "H", "T"], ["LEMON", "LIGHT", "LAUGH", "LEARN", "LEAVE", "LUCKY"]),
-            ("M", ["O", "N", "E", "Y", "U", "S", "I", "C"], ["MONEY", "MUSIC", "MAGIC", "MARCH", "METAL", "MOUTH"]),
-            ("N", ["I", "G", "H", "T", "O", "R", "E", "S"], ["NIGHT", "NORTH", "NOISE", "NURSE", "NOBLE", "NOVEL"]),
-            ("O", ["C", "E", "A", "N", "L", "I", "V", "R"], ["OCEAN", "OLIVE", "ONION", "ORDER", "ORGAN", "OWNER"]),
-            ("P", ["A", "P", "E", "R", "L", "N", "T", "I"], ["PAPER", "PLANT", "PAINT", "PEACE", "PHONE", "PLATE"]),
-            ("R", ["I", "V", "E", "R", "A", "D", "O", "U"], ["RIVER", "RADIO", "REACH", "READY", "RIGHT", "ROUND"]),
-            ("S", ["H", "E", "E", "P", "I", "R", "T", "M"], ["SHEEP", "SHIRT", "SMILE", "SNAKE", "SOUND", "STONE"]),
-            ("T", ["A", "B", "L", "E", "I", "G", "R", "N"], ["TABLE", "TIGER", "TEACH", "THANK", "THICK", "TRAIN"]),
-            ("W", ["A", "T", "E", "R", "H", "E", "L", "O"], ["WATER", "WHEEL", "WATCH", "WHEAT", "WHITE", "WORLD"]),
-            ("S", ["U", "G", "A", "R", "T", "O", "R", "M"], ["SUGAR", "STORM", "SWEET", "SWORD", "SHARP", "SHELL"]),
-            ("C", ["H", "A", "L", "K", "E", "S", "T", "I"], ["CHALK", "CHEST", "CHILD", "CLASS", "COAST", "COLOR"]),
-        ]),
-        4: ("6-letter words", [
-            ("A", ["N", "I", "M", "A", "L", "S", "W", "E"], ["ANIMAL", "ANSWER", "ACCEPT", "ACROSS", "ACTIVE", "ADVICE"]),
-            ("B", ["A", "S", "K", "E", "T", "R", "I", "D"], ["BASKET", "BRIDGE", "BEAUTY", "BEFORE", "BEHIND", "BOTTLE"]),
-            ("C", ["A", "S", "T", "L", "E", "I", "R", "C"], ["CASTLE", "CIRCLE", "CAMERA", "CANDLE", "CARPET", "CHURCH"]),
-            ("D", ["A", "N", "G", "E", "R", "O", "C", "T"], ["DANGER", "DOCTOR", "DESERT", "DINNER", "DONKEY", "DRAGON"]),
-            ("E", ["N", "G", "I", "N", "E", "R", "A", "S"], ["ENGINE", "ERASER", "ENERGY", "ENOUGH", "ESCAPE", "EXPERT"]),
-            ("F", ["A", "M", "I", "L", "Y", "R", "E", "S"], ["FAMILY", "FOREST", "FARMER", "FATHER", "FINGER", "FLOWER"]),
-            ("G", ["A", "R", "D", "E", "N", "I", "T", "A"], ["GARDEN", "GUITAR", "GATHER", "GENTLE", "GLOBAL", "GOLDEN"]),
-            ("H", ["A", "M", "M", "E", "R", "E", "L", "P"], ["HAMMER", "HELPER", "HANDLE", "HEALTH", "HIDDEN", "HUNGRY"]),
-            ("I", ["S", "L", "A", "N", "D", "N", "S", "E"], ["ISLAND", "INSECT", "IMPACT", "INCOME", "INJURY", "INSIDE"]),
-            ("J", ["U", "N", "G", "L", "E", "A", "C", "K"], ["JUNGLE", "JACKET", "JOYFUL", "JUNIOR", "JUSTLY", "JIGSAW"]),
-            ("L", ["A", "D", "D", "E", "R", "E", "S", "S"], ["LADDER", "LESSON", "LEADER", "LETTER", "LIQUID", "LISTEN"]),
-            ("M", ["A", "R", "K", "E", "T", "O", "N", "K"], ["MARKET", "MONKEY", "MASTER", "MEMBER", "MEMORY", "MIRROR"]),
-            ("N", ["A", "T", "U", "R", "E", "E", "E", "D"], ["NATURE", "NEEDLE", "NATION", "NEARBY", "NEPHEW", "NUMBER"]),
-            ("O", ["R", "A", "N", "G", "E", "F", "F", "I"], ["ORANGE", "OFFICE", "OBJECT", "OCEANIC", "OPTION", "ORIGIN"]),
-            ("P", ["A", "L", "A", "C", "E", "E", "N", "C"], ["PALACE", "PENCIL", "PARENT", "PEOPLE", "PERSON", "PLANET"]),
-            ("R", ["A", "B", "B", "I", "T", "O", "C", "K"], ["RABBIT", "ROCKET", "REASON", "RECORD", "REPAIR", "RESULT"]),
-            ("S", ["C", "H", "O", "O", "L", "I", "L", "V"], ["SCHOOL", "SILVER", "SEASON", "SECRET", "SHADOW", "SUMMER"]),
-            ("T", ["E", "M", "P", "L", "E", "U", "R", "T"], ["TEMPLE", "TURTLE", "TARGET", "THREAD", "TICKET", "TRAVEL"]),
-            ("W", ["I", "N", "D", "O", "W", "I", "N", "T"], ["WINDOW", "WINTER", "WEALTH", "WEAPON", "WEIGHT", "WONDER"]),
-        ]),
-        5: ("6-to-7 letter exam words", [
-            ("A", ["I", "R", "P", "O", "R", "T", "N", "C"], ["AIRPORT", "ANCIENT", "ABILITY", "ABSENCE", "ACCOUNT", "ACHIEVE"]),
-            ("B", ["A", "L", "A", "N", "C", "E", "I", "C"], ["BALANCE", "BICYCLE", "BALLOON", "BATTERY", "BENEFIT", "BLANKET"]),
-            ("C", ["A", "P", "I", "T", "A", "L", "E", "N"], ["CAPITAL", "CENTRAL", "CAPTAIN", "CENTURY", "CHAPTER", "CLIMATE"]),
-            ("D", ["I", "A", "M", "O", "N", "D", "S", "E"], ["DIAMOND", "DISEASE", "DELIVER", "DENSITY", "DEPOSIT", "DESTROY"]),
-            ("E", ["C", "O", "N", "O", "M", "Y", "V", "N"], ["ECONOMY", "EVENING", "ELEMENT", "EMPEROR", "EXAMPLE", "EXPLAIN"]),
-            ("F", ["A", "C", "T", "O", "R", "Y", "E", "A"], ["FACTORY", "FEATURE", "FAILURE", "FEATHER", "FICTION", "FREEDOM"]),
-            ("G", ["A", "L", "L", "E", "R", "Y", "E", "N"], ["GALLERY", "GENERAL", "GARBAGE", "GENUINE", "GEOLOGY", "GRAVITY"]),
-            ("H", ["A", "R", "V", "E", "S", "T", "I", "O"], ["HARVEST", "HISTORY", "HABITAT", "HARMONY", "HEALTHY", "HORIZON"]),
-            ("J", ["O", "U", "R", "N", "E", "Y", "S", "T"], ["JOURNEY", "JUSTICE", "JEALOUS", "JEWELRY", "JOURNAL", "JUBILEE"]),
-            ("K", ["I", "N", "G", "D", "O", "M", "T", "C"], ["KINGDOM", "KITCHEN", "KINDNESS", "KNOWLEDGE", "KEYNOTE", "KILOWATT"]),
-            ("L", ["A", "N", "T", "E", "R", "N", "I", "B"], ["LANTERN", "LIBRARY", "LANGUAGE", "LEATHER", "LECTURE", "LIBERTY"]),
-            ("M", ["A", "C", "H", "I", "N", "E", "E", "S"], ["MACHINE", "MEASURE", "MANAGER", "MANSION", "MEDICAL", "MINERAL"]),
-            ("N", ["A", "T", "U", "R", "A", "L", "E", "T"], ["NATURAL", "NETWORK", "NATIONWIDE", "NEUTRAL", "NOTHING", "NUCLEAR"]),
-            ("O", ["P", "I", "N", "I", "O", "N", "U", "T"], ["OPINION", "OUTLINE", "OBSERVE", "OFFICER", "OPERATE", "ORCHARD"]),
-            ("P", ["A", "S", "S", "A", "G", "E", "I", "C"], ["PASSAGE", "PICTURE", "PACKAGE", "PARTNER", "PATIENT", "PATTERN"]),
-            ("Q", ["U", "A", "L", "I", "T", "Y", "R", "E"], ["QUALITY", "QUARTER", "QUALIFY", "QUANTITY", "QUESTION", "QUIETLY"]),
-            ("R", ["A", "I", "L", "W", "A", "Y", "E", "A"], ["RAILWAY", "READING", "RAINBOW", "REALITY", "RECEIPT", "RESPECT"]),
-            ("S", ["C", "I", "E", "N", "C", "E", "O", "C"], ["SCIENCE", "SOCIETY", "SECTION", "SERVICE", "SHELTER", "STATION"]),
-            ("T", ["E", "A", "C", "H", "E", "R", "R", "A"], ["TEACHER", "TRAFFIC", "THEATER", "THOUGHT", "THUNDER", "TRIUMPH"]),
-        ]),
-    }
+DIGRAPH_BANK: List[Tuple[str, str, str, str]] = [
+    ("ch", "begin", "__air  (seat / chaise)", "chair"),
+    ("ch", "begin", "__ild  (young person / enfant)", "child"),
+    ("ch", "end", "wat__  (clock on wrist / montre)", "watch"),
+    ("ch", "end", "lun__  (midday meal / déjeuner)", "lunch"),
+    ("fr", "begin", "__og  (green amphibian / grenouille)", "frog"),
+    ("fr", "begin", "__uit  (apple or mango / fruit)", "fruit"),
+    ("gr", "begin", "__ass  (green lawn / herbe)", "grass"),
+    ("gr", "begin", "__een  (color of leaves / vert)", "green"),
+    ("tr", "begin", "__ee  (tall plant / arbre)", "tree"),
+    ("tr", "begin", "__ain  (railway transport / train)", "train"),
+    ("sh", "begin", "__ip  (large boat / navire)", "ship"),
+    ("sh", "begin", "__eep  (wool animal / mouton)", "sheep"),
+    ("sh", "end", "fi__  (swims in water / poisson)", "fish"),
+    ("sh", "end", "di__  (plate or bowl / plat)", "dish"),
+    ("ck", "end", "du__  (water bird / canard)", "duck"),
+    ("ck", "end", "clo__  (tells time / horloge)", "clock"),
+    ("ck", "end", "bla__  (dark color / noir)", "black"),
+    ("ck", "end", "boo__  (pages to read / livre)", "book"),
+]
 
-    for g, (label, wheel_defs) in grade_specs.items():
-        pools[g] = {
-            "wheels": [
-                {"center": c, "outer": o, "words": w, "fr": f"Formez 6 mots ({label}) avec la lettre centrale {c}."}
-                for c, o, w in wheel_defs
-            ],
-            "grids": [
-                {
-                    "digraph": item["digraph"],
-                    "letters": item["letters"],
-                    "words": item["words"],
-                    "fr": f"Niveau Primaire {g} : Formez 6 mots avec le son '{item['digraph']}'."
-                }
-                for item in GRADE_POOLS[1]["grids"]
-            ],
-            "rhymes": [
-                {
-                    "p1": item["p1"],
-                    "p2": item["p2"],
-                    "q": item["q"],
-                    "ans": item["ans"],
-                    "fr": f"Niveau Primaire {g} : {item['fr']}"
-                }
-                for item in GRADE_POOLS[1]["rhymes"]
-            ],
-        }
-    return pools
+ANIMAL_HOMES: List[Tuple[str, str, str]] = [
+    ("Dog (Chien)", "Kennel", "La niche du chien"),
+    ("Bird (Oiseau)", "Nest", "Le nid de l'oiseau"),
+    ("Lion (Lion)", "Den", "La tanière du lion"),
+    ("Bee (Abeille)", "Hive", "La ruche des abeilles"),
+    ("Horse (Cheval)", "Stable", "L'écurie du cheval"),
+    ("Cow (Vache)", "Shed / Barn", "L'étable de la vache"),
+    ("Pig (Cochon)", "Sty", "La porcherie du cochon"),
+    ("Rabbit (Lapin)", "Burrow / Hutch", "Le terrier / clapier"),
+    ("Spider (Araignée)", "Web", "La toile d'araignée"),
+    ("Fish (Poisson)", "Water / Pond", "L'eau / l'étang"),
+    ("Hen (Poule)", "Coop", "Le poulailler"),
+    ("Sheep (Mouton)", "Fold / Pen", "La bergerie"),
+]
 
-ALL_POOLS = _build_grade_pools()
+ANIMAL_GENDERS: List[Tuple[str, str, str]] = [
+    ("Lion (Lion)", "Lioness", "Féminin de Lion (Lionne)"),
+    ("Bull (Taureau)", "Cow", "Féminin de Taureau (Vache)"),
+    ("Cock / Rooster (Coq)", "Hen", "Féminin de Coq (Poule)"),
+    ("Ram (Bélier)", "Ewe", "Féminin de Bélier (Brebis)"),
+    ("Stallion (Étalon)", "Mare", "Féminin d'Étalon (Jument)"),
+    ("Tiger (Tigre)", "Tigress", "Féminin de Tigre (Tigresse)"),
+    ("Drake (Canard)", "Duck", "Féminin de Canard (Cane)"),
+    ("Billy goat (Bouc)", "Nanny goat", "Féminin de Bouc (Chèvre)"),
+    ("Boar (Verrat)", "Sow", "Féminin de Verrat (Truie)"),
+    ("Dog (Chien)", "Bitch", "Féminin de Chien (Chienne)"),
+    ("Peacock (Paon)", "Peahen", "Féminin de Paon (Paonne)"),
+    ("Fox (Renard)", "Vixen", "Féminin de Renard (Renarde)"),
+]
+
+WORD_SORT_BANK: List[List[str]] = [
+    ["DOG", "ANT", "CAT", "BALL"],
+    ["FISH", "EGG", "GOAT", "DUCK"],
+    ["LION", "KITE", "HOUSE", "JAM"],
+    ["NEST", "QUEEN", "MOON", "ORANGE"],
+    ["STAR", "RAIN", "TREE", "UMBRELLA"],
+    ["ZEBRA", "VAN", "WATER", "YAM"],
+    ["APPLE", "BOOK", "CHAIR", "DESK"],
+    ["FROG", "GRASS", "HAND", "INK"],
+    ["MILK", "LAMP", "PEN", "NOSE"],
+    ["SHIP", "TIGER", "ROPE", "UNCLE"],
+]
+
 
 def load_verbal_data(grade: int) -> Dict[str, Any]:
     if grade not in (1, 2, 3, 4, 5):
@@ -220,169 +125,269 @@ def load_verbal_data(grade: int) -> Dict[str, Any]:
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-def _pick_non_repeating(items: List[Any], unit_idx: int, batch_size: int, seed: int) -> List[Any]:
-    """Deterministically shuffles and slices items so 18 units never repeat earlier slices."""
-    rng = random.Random(seed)
-    deck = list(items)
-    rng.shuffle(deck)
-    start = (unit_idx * batch_size) % len(deck)
-    return [deck[(start + i) % len(deck)] for i in range(batch_size)]
 
 def generate_verbal_unit(grade: int, unit_number: int) -> Dict[str, Any]:
-    data = load_verbal_data(grade)
-    pool = ALL_POOLS[grade]
-    modes = ["word_wheel", "digraph_grid", "rhyming_pairs", "analogies", "odd_one_out", "anagrams"]
-    mode_idx = (unit_number - 1) % len(modes)
-    occurrence = (unit_number - 1) // len(modes)
-    mode = modes[mode_idx]
+    if grade not in (1, 2, 3, 4, 5):
+        raise ValueError(f"Invalid grade {grade}. Must be 1 to 5.")
 
-    if mode == "word_wheel":
-        sample = pool["wheels"][0]
-        selected = _pick_non_repeating(pool["wheels"][1:], occurrence, 3, seed=grade * 1000 + 1)
-        questions = [
-            {
+    rng = random.Random(grade * 20000 + unit_number)
+
+    modes = [
+        "alphabet_26",
+        "vowels_consonants",
+        "words_2_to_5",
+        "digraphs_ch_sh_ck",
+        "alphabetical_order",
+        "animal_homes",
+        "animal_genders",
+        "word_wheel",
+        "digraph_grid",
+    ]
+    mode = modes[(unit_number - 1) % len(modes)]
+
+    # 1. THE 26 LETTERS (A-Z) & ALPHABETICAL SEQUENCE
+    if mode == "alphabet_26":
+        questions = []
+        for q_idx in range(1, 5):
+            start = rng.randint(0, 20)
+            chunk = ALPHABET_26[start:start + 5]
+            hide = rng.randint(1, 3)
+            ans = chunk[hide]
+            shown = ["[    ]" if i == hide else ch for i, ch in enumerate(chunk)]
+            questions.append({
+                "q_num": q_idx,
+                "prompt": f"{'   '.join(shown)}     (Letter #{start + hide + 1} of 26)",
+                "fr_note": "Complétez la lettre manquante dans l'ordre alphabétique (A–Z).",
+                "answer": ans,
+            })
+        return {
+            "track": "verbal",
+            "visual_mode": "text",
+            "unit_number": unit_number,
+            "title_en": "The 26 Alphabet Letters (A–Z)",
+            "title_fr": "Les 26 lettres de l'alphabet (A–Z)",
+            "en_instruction": "There are 26 letters in the English alphabet (A to Z). Fill in each missing letter.",
+            "fr_instruction": "L'alphabet compte 26 lettres (de A à Z). Complétez chaque lettre manquante.",
+            "parent_guide_fr": "Astuce parent : Récitez les 26 lettres : A B C D E F G H I J K L M N O P Q R S T U V W X Y Z.",
+            "sample_text": "A   B   [ C ]   D   E   (26 letters total / 26 lettres au total)",
+            "questions": questions,
+        }
+
+    # 2. VOWELS & CONSONANTS
+    if mode == "vowels_consonants":
+        word_pool = ["APPLE", "BANANA", "ORANGE", "SCHOOL", "PENCIL", "RABBIT", "TIGER", "MONKEY", "GARDEN", "WINDOW"]
+        chosen = rng.sample(word_pool, 4)
+        questions = []
+        for q_idx, word in enumerate(chosen, start=1):
+            v_list = [ch for ch in word if ch in VOWELS]
+            c_list = [ch for ch in word if ch not in VOWELS]
+            if q_idx % 2 == 1:
+                prompt = f"Word :  {word}   --->   Vowels / Voyelles = [        ]   (Count : ___)"
+                ans = f"{','.join(v_list)} ({len(v_list)})"
+                note = "Relevez les voyelles (A, E, I, O, U) dans ce mot."
+            else:
+                prompt = f"Word :  {word}   --->   Consonants / Consonnes = [            ]   (Count : ___)"
+                ans = f"{','.join(c_list)} ({len(c_list)})"
+                note = "Relevez les consonnes (les 21 autres lettres) dans ce mot."
+            questions.append({
+                "q_num": q_idx,
+                "prompt": prompt,
+                "fr_note": note,
+                "answer": ans,
+            })
+        return {
+            "track": "verbal",
+            "visual_mode": "text",
+            "unit_number": unit_number,
+            "title_en": "Vowels & Consonants (5 + 21 = 26)",
+            "title_fr": "Voyelles et consonnes (5 + 21 = 26)",
+            "en_instruction": "Identify the vowels (A, E, I, O, U) and consonants in each word.",
+            "fr_instruction": "Identifiez les voyelles (A, E, I, O, U) et les consonnes dans chaque mot.",
+            "parent_guide_fr": "Astuce parent : Sur les 26 lettres, il y a 5 voyelles (A, E, I, O, U) et 21 consonnes.",
+            "sample_text": "CAT  --->  Vowel: A (1)  |  Consonants: C, T (2)",
+            "questions": questions,
+        }
+
+    # 3. 2-LETTER TO 5-LETTER WORDS
+    if mode == "words_2_to_5":
+        questions = []
+        for idx, length in enumerate([2, 3, 4, 5], start=1):
+            clue, full_word, fr_hint = rng.choice(WORD_LENGTH_BANK[length])
+            questions.append({
                 "q_num": idx,
-                "wheel": item,
-                "fr_note": item["fr"],
-                "answer": ", ".join(item["words"])
-            }
-            for idx, item in enumerate(selected, start=1)
+                "prompt": f"({length}-letter word)   {clue}   --->   [            ]",
+                "fr_note": f"Mot de {length} lettres — {fr_hint}",
+                "answer": full_word,
+            })
+        return {
+            "track": "verbal",
+            "visual_mode": "text",
+            "unit_number": unit_number,
+            "title_en": "2-Letter to 5-Letter Word Builder",
+            "title_fr": "Construction de mots (2 à 5 lettres)",
+            "en_instruction": "Complete each word from 2 letters up to 5 letters.",
+            "fr_instruction": "Complétez chaque mot de 2 lettres jusqu'à 5 lettres.",
+            "parent_guide_fr": "Astuce parent : Progressez étape par étape : 2 lettres (IN), 3 lettres (CAT), 4 lettres (BOOK), 5 lettres (APPLE).",
+            "sample_text": "2: ON  |  3: SUN  |  4: STAR  |  5: TRAIN",
+            "questions": questions,
+        }
+
+    # 4. WORDS BEGINNING & ENDING WITH CH, FR, GR, TR, SH, CK
+    if mode == "digraphs_ch_sh_ck":
+        chosen = rng.sample(DIGRAPH_BANK, 4)
+        questions = []
+        for q_idx, (sound, pos, clue, full_word) in enumerate(chosen, start=1):
+            pos_label = "Begins with / Commence par" if pos == "begin" else "Ends with / Se termine par"
+            questions.append({
+                "q_num": q_idx,
+                "prompt": f"Choose (ch, fr, gr, tr, sh, ck) :   {clue}   --->   [            ]",
+                "fr_note": f"{pos_label} '{sound}'",
+                "answer": full_word,
+            })
+        return {
+            "track": "verbal",
+            "visual_mode": "text",
+            "unit_number": unit_number,
+            "title_en": "Sounds: ch, fr, gr, tr, sh, ck",
+            "title_fr": "Sons au début et à la fin : ch, fr, gr, tr, sh, ck",
+            "en_instruction": "Complete the words that begin or end with ch, fr, gr, tr, sh, or ck.",
+            "fr_instruction": "Complétez les mots qui commencent ou finissent par ch, fr, gr, tr, sh ou ck.",
+            "parent_guide_fr": "Astuce parent : Début : chair, frog, grass, tree, ship. Fin : watch, fish, duck.",
+            "sample_text": "__og -> frog (begin)   |   du__ -> duck (end)",
+            "questions": questions,
+        }
+
+    # 5. REARRANGING WORDS IN ALPHABETICAL ORDER
+    if mode == "alphabetical_order":
+        chosen_sets = rng.sample(WORD_SORT_BANK, 4)
+        questions = []
+        for q_idx, words in enumerate(chosen_sets, start=1):
+            sorted_words = sorted(words)
+            questions.append({
+                "q_num": q_idx,
+                "prompt": f"{' ,  '.join(words)}   --->   ______, ______, ______, ______",
+                "fr_note": "Classez ces 4 mots selon leur première lettre de A à Z.",
+                "answer": ", ".join(sorted_words),
+            })
+        return {
+            "track": "verbal",
+            "visual_mode": "text",
+            "unit_number": unit_number,
+            "title_en": "Alphabetical Order of Words",
+            "title_fr": "Ranger les mots par ordre alphabétique",
+            "en_instruction": "Rearrange each group of words in alphabetical order (A to Z).",
+            "fr_instruction": "Rangez chaque groupe de mots dans l'ordre alphabétique (de A à Z).",
+            "parent_guide_fr": "Astuce parent : Regardez la première lettre de chaque mot et suivez l'ordre A–Z.",
+            "sample_text": "CAT, APPLE, BALL  --->  APPLE, BALL, CAT",
+            "questions": questions,
+        }
+
+    # 6. WHERE ANIMALS LIVE (ANIMAL HOMES)
+    if mode == "animal_homes":
+        chosen = rng.sample(ANIMAL_HOMES, 4)
+        questions = []
+        for q_idx, (animal, home, fr_hint) in enumerate(chosen, start=1):
+            questions.append({
+                "q_num": q_idx,
+                "prompt": f"Where does a {animal} live?   --->   [                ]",
+                "fr_note": f"Habitat de l'animal ({fr_hint})",
+                "answer": home,
+            })
+        return {
+            "track": "verbal",
+            "visual_mode": "text",
+            "unit_number": unit_number,
+            "title_en": "Where Animals Live (Homes)",
+            "title_fr": "Où vivent les animaux (Habitats)",
+            "en_instruction": "Write the correct home where each animal lives.",
+            "fr_instruction": "Écrivez le nom de l'abri où vit chaque animal.",
+            "parent_guide_fr": "Astuce parent : Dog -> Kennel (niche), Bird -> Nest (nid), Lion -> Den (tanière), Bee -> Hive (ruche).",
+            "sample_text": "A Bird lives in a [ Nest ]   |   A Bee lives in a [ Hive ]",
+            "questions": questions,
+        }
+
+    # 7. MALE & FEMALE ANIMALS
+    if mode == "animal_genders":
+        chosen = rng.sample(ANIMAL_GENDERS, 4)
+        questions = []
+        for q_idx, (male, female, fr_hint) in enumerate(chosen, start=1):
+            questions.append({
+                "q_num": q_idx,
+                "prompt": f"Male :  {male}     --->     Female :   [                ]",
+                "fr_note": fr_hint,
+                "answer": female,
+            })
+        return {
+            "track": "verbal",
+            "visual_mode": "text",
+            "unit_number": unit_number,
+            "title_en": "Male & Female Animals",
+            "title_fr": "Animaux mâles et femelles",
+            "en_instruction": "Write the matching female name for each male animal.",
+            "fr_instruction": "Écrivez le nom de la femelle correspondant à chaque animal mâle.",
+            "parent_guide_fr": "Astuce parent : Lion -> Lioness, Bull -> Cow, Cock -> Hen, Ram -> Ewe.",
+            "sample_text": "Male: Lion  --->  Female: [ Lioness ]",
+            "questions": questions,
+        }
+
+    # 8. 8-SPOKE LETTER WHEELS (2-TO-5 LETTER WORD BUILDING)
+    if mode == "word_wheel":
+        wheel_samples = [
+            {"center": "A", "outer": ["C", "T", "M", "N", "P", "R", "S", "B"], "words": ["AT", "CAT", "MAT", "MAN", "PAN", "STAR"]},
+            {"center": "E", "outer": ["P", "N", "T", "H", "B", "D", "R", "S"], "words": ["PEN", "TEN", "HEN", "BED", "RED", "REST"]},
+            {"center": "O", "outer": ["D", "G", "P", "T", "B", "K", "S", "N"], "words": ["ON", "DOG", "POT", "BOOK", "STOP", "SPOT"]},
         ]
+        sw = wheel_samples[(unit_number + grade) % len(wheel_samples)]
+        questions = []
+        for q_idx in range(1, 4):
+            qw = wheel_samples[(unit_number + grade + q_idx) % len(wheel_samples)]
+            questions.append({
+                "q_num": q_idx,
+                "wheel": qw,
+                "fr_note": f"Formez 6 mots (2 à 5 lettres) avec la lettre centrale '{qw['center']}'.",
+                "answer": ", ".join(qw["words"]),
+            })
         return {
             "track": "verbal",
             "visual_mode": "word_wheel",
             "unit_number": unit_number,
-            "title_en": "Word Building (Letter Wheel)",
-            "title_fr": "Formation de mots (Roue des lettres)",
-            "en_instruction": "Make 6 English words from the letters in the circle (using the center letter).",
-            "fr_instruction": "Formez 6 mots anglais avec les lettres du cercle (en utilisant la lettre centrale).",
-            "parent_guide_fr": "Astuce parent : Chaque mot doit obligatoirement contenir la lettre située au centre du cercle.",
-            "sample_wheel": sample,
-            "sample_text": ", ".join(sample["words"]),
-            "questions": questions
+            "title_en": "Letter Wheel Word Building",
+            "title_fr": "Roue des lettres (mots de 2 à 5 lettres)",
+            "en_instruction": "Use the center letter and outer letters to form 6 words.",
+            "fr_instruction": "Utilisez la lettre centrale et les lettres autour pour former 6 mots.",
+            "parent_guide_fr": "Astuce parent : Chaque mot doit contenir la lettre du milieu (ex. AT, CAT, STAR).",
+            "sample_wheel": sw,
+            "questions": questions,
         }
 
-    if mode == "digraph_grid":
-        sample = pool["grids"][0]
-        selected = _pick_non_repeating(pool["grids"][1:], occurrence, 3, seed=grade * 1000 + 2)
-        questions = [
-            {
-                "q_num": idx,
-                "grid": item,
-                "fr_note": item["fr"],
-                "answer": ", ".join(item["words"])
-            }
-            for idx, item in enumerate(selected, start=1)
-        ]
-        return {
-            "track": "verbal",
-            "visual_mode": "digraph_grid",
-            "unit_number": unit_number,
-            "title_en": "Word Making (Sound Grid)",
-            "title_fr": "Création de mots (Grille de sons)",
-            "en_instruction": "Make 6 words starting with the two letters in the center circle.",
-            "fr_instruction": "Formez 6 mots commençant par les deux lettres du cercle central.",
-            "parent_guide_fr": "Astuce parent : Combinez le son central avec les lettres des cases voisines.",
-            "sample_grid": sample,
-            "sample_text": ", ".join(sample["words"]),
-            "questions": questions
-        }
-
-    if mode == "rhyming_pairs":
-        sample = pool["rhymes"][0]
-        selected = _pick_non_repeating(pool["rhymes"][1:], occurrence, 4, seed=grade * 1000 + 3)
-        questions = [
-            {
-                "q_num": idx,
-                "prompt": f"{item['p1']}     |     {item['p2']}     |     {item['q']},  __________",
-                "fr_note": item["fr"],
-                "answer": item["ans"]
-            }
-            for idx, item in enumerate(selected, start=1)
-        ]
-        return {
-            "track": "verbal",
-            "visual_mode": "text",
-            "unit_number": unit_number,
-            "title_en": "Word Patterns & Rhymes",
-            "title_fr": "Transformation de mots",
-            "en_instruction": "Change the first word of the third pair in the same way as the other pairs.",
-            "fr_instruction": "Transformez le mot de la troisième paire de la même manière que les deux premières.",
-            "parent_guide_fr": "Astuce parent : Observez quelle lettre change dans les deux premières paires, puis appliquez la même règle.",
-            "sample_text": f"{sample['p1']}   |   {sample['p2']}   |   {sample['q']}, {sample['ans']}",
-            "questions": questions
-        }
-
-    if mode == "analogies":
-        sample = data["analogies"][0]
-        items = _pick_non_repeating(data["analogies"], occurrence, 4, seed=grade * 1000 + 4)
-        questions = [
-            {
-                "q_num": idx,
-                "prompt": f"{it['a']} is to {it['b']}  as  {it['c']} is to  __________",
-                "fr_note": it["fr_hint"],
-                "answer": it["d"]
-            }
-            for idx, it in enumerate(items, start=1)
-        ]
-        return {
-            "track": "verbal",
-            "visual_mode": "text",
-            "unit_number": unit_number,
-            "title_en": "Word Analogies",
-            "title_fr": "Analogies de mots",
-            "en_instruction": "Complete each pair with the matching English word.",
-            "fr_instruction": "Complétez chaque paire avec le mot anglais correspondant.",
-            "parent_guide_fr": "Astuce parent : Trouvez le lien logique entre les deux premiers mots et appliquez-le au troisième.",
-            "sample_text": f"{sample['a']} -> {sample['b']}  |  {sample['c']} -> {sample['d']}",
-            "questions": questions
-        }
-
-    if mode == "odd_one_out":
-        sample = data["odd_one_out"][0]
-        items = _pick_non_repeating(data["odd_one_out"], occurrence, 4, seed=grade * 1000 + 5)
-        questions = [
-            {
-                "q_num": idx,
-                "prompt": f"[  {'  |  '.join(it['words'])}  ]   -->   __________",
-                "fr_note": it["fr_hint"],
-                "answer": it["answer"]
-            }
-            for idx, it in enumerate(items, start=1)
-        ]
-        return {
-            "track": "verbal",
-            "visual_mode": "text",
-            "unit_number": unit_number,
-            "title_en": "Odd One Out",
-            "title_fr": "Trouvez l'intrus",
-            "en_instruction": "Write the word that does not belong to the group.",
-            "fr_instruction": "Écrivez le mot qui n'appartient pas au groupe.",
-            "parent_guide_fr": "Astuce parent : Trois mots font partie de la même catégorie. Cherchez celui qui est différent.",
-            "sample_text": f"{', '.join(sample['words'])}  -->  {sample['answer']}",
-            "questions": questions
-        }
-
-    sample = data["anagrams"][0]
-    items = _pick_non_repeating(data["anagrams"], occurrence, 4, seed=grade * 1000 + 6)
-    questions = [
-        {
-            "q_num": idx,
-            "prompt": f"Letters: ( {it['scrambled']} )   -->   Word: __________",
-            "fr_note": f"Indice en français : {it['fr']}",
-            "answer": it["answer"]
-        }
-        for idx, it in enumerate(items, start=1)
+    # 9. 3x3 DIGRAPH SOUND GRIDS (ch, fr, gr, tr, sh, ck)
+    grid_samples = [
+        {"digraph": "ch", "letters": ["a", "t", "i", "n", "o", "p", "e", "s"], "words": ["chat", "chin", "chop", "chest", "rich", "much"]},
+        {"digraph": "sh", "letters": ["i", "p", "o", "t", "u", "d", "f", "e"], "words": ["ship", "shop", "shut", "shed", "fish", "dish"]},
+        {"digraph": "fr", "letters": ["o", "g", "y", "e", "t", "a", "m", "i"], "words": ["frog", "fry", "fret", "from", "free", "fresh"]},
+        {"digraph": "gr", "letters": ["a", "b", "i", "n", "o", "w", "e", "s"], "words": ["grab", "grin", "grow", "grey", "grass", "green"]},
+        {"digraph": "tr", "letters": ["a", "p", "i", "n", "o", "t", "e", "e"], "words": ["trap", "trip", "trot", "tree", "train", "trim"]},
+        {"digraph": "ck", "letters": ["d", "u", "b", "a", "l", "o", "s", "i"], "words": ["duck", "back", "lock", "sock", "sick", "kick"]},
     ]
+    sg = grid_samples[(unit_number + grade) % len(grid_samples)]
+    questions = []
+    for q_idx in range(1, 4):
+        qg = grid_samples[(unit_number + grade + q_idx) % len(grid_samples)]
+        questions.append({
+            "q_num": q_idx,
+            "grid": qg,
+            "fr_note": f"Formez 6 mots commençant ou finissant par '{qg['digraph']}'.",
+            "answer": ", ".join(qg["words"]),
+        })
     return {
         "track": "verbal",
-        "visual_mode": "text",
+        "visual_mode": "digraph_grid",
         "unit_number": unit_number,
-        "title_en": "Word Building (Anagrams)",
-        "title_fr": "Anagrammes",
-        "en_instruction": "Rearrange the letters to form a correct English word.",
-        "fr_instruction": "Remettez les lettres en ordre pour former un mot anglais correct.",
-        "parent_guide_fr": "Astuce parent : Aidez-vous de l'indice en français pour retrouver le mot anglais.",
-        "sample_text": f"( {sample['scrambled']} )  -->  {sample['answer']} ({sample['fr']})",
-        "questions": questions
+        "title_en": "Digraph Sound Grids (ch, fr, gr, tr, sh, ck)",
+        "title_fr": "Grilles de sons (ch, fr, gr, tr, sh, ck)",
+        "en_instruction": "Combine the center sound with the surrounding letters to write 6 words.",
+        "fr_instruction": "Combinez le son central avec les lettres autour pour écrire 6 mots.",
+        "parent_guide_fr": "Astuce parent : Le son du milieu peut se placer au début (frog, tree) ou à la fin (duck, fish).",
+        "sample_grid": sg,
+        "questions": questions,
     }
