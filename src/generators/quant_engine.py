@@ -31,7 +31,10 @@ def generate_quant_unit(grade: int, unit_number: int) -> Dict[str, Any]:
 
     # 1. NUMBERS 1 TO 500 (PRIMARY 1) & 1 TO 1,000 (PRIMARY 2+)
     if mode == "number_range":
-        step = rng.choice([1, 2, 5, 10, 25, 50] if grade >= 2 else)
+    if grade >= 2:
+            step = rng.choice([1, 2, 5, 10, 25, 50])
+        else:
+            step = rng.choice([1, 2, 5, 10])
         questions = []
         for q_idx in range(1, 6):
             while True:
