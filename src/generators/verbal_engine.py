@@ -311,15 +311,14 @@ def generate_verbal_unit(grade: int, unit_number: int) -> Dict[str, Any]:
         chosen_genders = rng.sample(ANIMAL_GENDERS, 4)
     questions = []
     for q_idx, (male, female, fr_hint) in enumerate(chosen_genders, start=1):
-            questions.append({
-                "q_num": q_idx,
-                "prompt": f"Male :  {male}     --->     Female :   [                ]",
-                "fr_note": fr_hint,
-                "answer": female,
+        questions.append({
+             "q_num": q_idx,
+             "prompt": f"Male: {male}  --->  Female:  (          )",
+             "fr_note": fr_hint,
+             "answer": female,
             })
         return {
             "track": "verbal",
-            "visual_mode": "text",
             "unit_number": unit_number,
             "title_en": "Male & Female Animals",
             "title_fr": "Animaux mâles et femelles",
