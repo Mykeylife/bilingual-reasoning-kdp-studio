@@ -309,7 +309,7 @@ def generate_verbal_unit(grade: int, unit_number: int) -> Dict[str, Any]:
     # 7. MALE & FEMALE ANIMALS
     if mode == "animal_genders":
         chosen_genders = rng.sample(ANIMAL_GENDERS, 4)
-    questions = []
+        questions = []
     for q_idx, (male, female, fr_hint) in enumerate(chosen_genders, start=1):
         questions.append({
              "q_num": q_idx,
