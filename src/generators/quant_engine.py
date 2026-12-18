@@ -7,6 +7,8 @@ def generate_quant_unit(grade: int, unit_number: int) -> Dict[str, Any]:
         raise ValueError(f"Invalid grade {grade}. Must be 1 to 5.")
 
     rng = random.Random(grade * 10000 + unit_number)
+    seen: Set[Any] = set()
+    sig: Any = None
     seen: Set[Tuple[Any, ...]] = set()
 
     max_num = {1: 500, 2: 1000, 3: 2500, 4: 5000, 5: 10000}[grade]
