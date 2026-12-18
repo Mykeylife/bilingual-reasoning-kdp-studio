@@ -234,9 +234,9 @@ def generate_verbal_unit(grade: int, unit_number: int) -> Dict[str, Any]:
 
     # 4. WORDS BEGINNING & ENDING WITH CH, FR, GR, TR, SH, CK
     if mode == "digraphs_ch_sh_ck":
-    chosen_digraphs = rng.sample(DIGRAPH_BANK, 4)
-    questions = []
-    for q_idx, (sound, pos, clue, full_word) in enumerate(chosen_digraphs, start=1):
+        chosen_digraphs = rng.sample(DIGRAPH_BANK, 4)
+        questions = []
+        for q_idx, (sound, pos, clue, full_word) in enumerate(chosen_digraphs, start=1):
             pos_label = "Begins with / Commence par" if pos == "begin" else "Ends with / Se termine par"
             questions.append({
                 "q_num": q_idx,
