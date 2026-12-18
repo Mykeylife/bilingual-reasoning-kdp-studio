@@ -408,7 +408,7 @@ def generate_quant_unit(grade: int, unit_number: int) -> Dict[str, Any]:
         ("n + y + b", f"{n_val} + {y_val} + {b_val}", n_val + y_val + b_val),
         ("a + b - n", f"{a_val} + {b_val} - {n_val}", a_val + b_val - n_val),
         ("y + a - b", f"{y_val} + {a_val} - {b_val}", y_val + a_val - b_val),
-    ]  
+    ]
     questions = [
         {
             "q_num": idx,
