@@ -234,9 +234,9 @@ def generate_verbal_unit(grade: int, unit_number: int) -> Dict[str, Any]:
 
     # 4. WORDS BEGINNING & ENDING WITH CH, FR, GR, TR, SH, CK
     if mode == "digraphs_ch_sh_ck":
-        chosen = rng.sample(DIGRAPH_BANK, 4)
-        questions = []
-        for q_idx, (sound, pos, clue, full_word) in enumerate(chosen, start=1):
+    chosen_digraphs = rng.sample(DIGRAPH_BANK, 4)
+    questions = []
+    for q_idx, (sound, pos, clue, full_word) in enumerate(chosen_digraphs, start=1):
             pos_label = "Begins with / Commence par" if pos == "begin" else "Ends with / Se termine par"
             questions.append({
                 "q_num": q_idx,
@@ -284,9 +284,9 @@ def generate_verbal_unit(grade: int, unit_number: int) -> Dict[str, Any]:
 
     # 6. WHERE ANIMALS LIVE (ANIMAL HOMES)
     if mode == "animal_homes":
-        chosen = rng.sample(ANIMAL_HOMES, 4)
-        questions = []
-        for q_idx, (animal, home, fr_hint) in enumerate(chosen, start=1):
+    chosen_homes = rng.sample(ANIMAL_HOMES, 4)
+    questions = []
+    for q_idx, (animal, home, fr_hint) in enumerate(chosen_homes, start=1):
             questions.append({
                 "q_num": q_idx,
                 "prompt": f"Where does a {animal} live?   --->   [                ]",
@@ -308,9 +308,9 @@ def generate_verbal_unit(grade: int, unit_number: int) -> Dict[str, Any]:
 
     # 7. MALE & FEMALE ANIMALS
     if mode == "animal_genders":
-        chosen = rng.sample(ANIMAL_GENDERS, 4)
-        questions = []
-        for q_idx, (male, female, fr_hint) in enumerate(chosen, start=1):
+    chosen_genders = rng.sample(ANIMAL_GENDERS, 4)
+    questions = []
+    for q_idx, (male, female, fr_hint) in enumerate(chosen_genders, start=1):
             questions.append({
                 "q_num": q_idx,
                 "prompt": f"Male :  {male}     --->     Female :   [                ]",
