@@ -42,11 +42,16 @@ def build_wraparound_cover(
     spine_start_x = PANEL_W_PX
     spine_end_x = front_x
     for y in range(TOTAL_H_PX):
-        left_rgb = back_resized.getpixel((PANEL_W_PX - 1, y))
-        right_rgb = front_resized.getpixel((0, y))
-        mid_rgb = tuple((lv + rv) // 2 for lv, rv in zip(left_rgb, right_rgb))
-        for x in range(spine_start_x, spine_end_x):
-            full_cover.putpixel((x, y), mid_rgb)
+        left_px = back_resized.getpixel((PANEL_W_PX - 1, y))
+        right_px = front_resized.getpixel((0, y))
+        if isinstance(left_px, tuple) and isinstance(right_px, tuple):
+            mid_rgb = (
+                (left_px[0] + right_px[0]) // 2,
+                (left_px[1] + right_px[1]) // 2,
+                (left_px[2] + right_px[2]) // 2,
+            )
+            for x in range(spine_start_x, spine_end_x):
+                full_cover.putpixel((x, y), mid_rgb)
 
     # Save temporary high-res PNG and wrap into exact KDP-sized PDF
     temp_png = output_pdf_path.replace(".pdf", "_temp.png")
