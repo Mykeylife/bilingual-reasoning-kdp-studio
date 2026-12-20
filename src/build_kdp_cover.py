@@ -1,5 +1,5 @@
 import os
-from PIL import Image, ImageDraw
+from PIL import Image
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import inch
 
@@ -13,18 +13,16 @@ TOTAL_W_IN = (TRIM_W * 2) + SPINE_W + (BLEED * 2)  # 17.52024 in
 TOTAL_H_IN = TRIM_H + (BLEED * 2)                  # 11.25 in
 
 DPI = 300
-TOTAL_W_PX = round(TOTAL_W_IN * DPI)  # 5256 px
-TOTAL_H_PX = round(TOTAL_H_IN * DPI)  # 3375 px
-PANEL_W_PX = round((TRIM_W + BLEED) * DPI)  # 2588 px
+TOTAL_W_PX = round(TOTAL_W_IN * DPI)         # 5256 px
+TOTAL_H_PX = round(TOTAL_H_IN * DPI)         # 3375 px
+PANEL_W_PX = round((TRIM_W + BLEED) * DPI)   # 2588 px
 
 
 def build_wraparound_cover(
     back_img_path: str,
     front_img_path: str,
     output_pdf_path: str,
-    spine_title: str = "VERBAL REASONING — PRIMARY 1",
-    author: str = "Michael Akinbode",
-):
+) -> None:
     back_img = Image.open(back_img_path).convert("RGB")
     front_img = Image.open(front_img_path).convert("RGB")
 
@@ -40,13 +38,13 @@ def build_wraparound_cover(
     front_x = TOTAL_W_PX - PANEL_W_PX
     full_cover.paste(front_resized, (front_x, 0))
 
-    # Fill the center spine seamlessly by blending the inner edges of back and front covers
+    # Fill the center spine seamlessly by blending inner edges
     spine_start_x = PANEL_W_PX
     spine_end_x = front_x
     for y in range(TOTAL_H_PX):
         left_rgb = back_resized.getpixel((PANEL_W_PX - 1, y))
         right_rgb = front_resized.getpixel((0, y))
-        mid_rgb = tuple((l + r) // 2 for l, r in zip(left_rgb, right_rgb))
+        mid_rgb = tuple((lv + rv) // 2 for lv, rv in zip(left_rgb, right_rgb))
         for x in range(spine_start_x, spine_end_x):
             full_cover.putpixel((x, y), mid_rgb)
 
@@ -61,11 +59,14 @@ def build_wraparound_cover(
 
     if os.path.exists(temp_png):
         os.remove(temp_png)
-    print(f"Saved print-ready KDP cover: {output_pdf_path} ({TOTAL_W_IN:.4f}\" x {TOTAL_H_IN:.2f}\")")
+    print(f"Saved print-ready KDP cover: {output_pdf_path}")
 
 
 if __name__ == "__main__":
-    # Example usage: place your downloaded front & back PNGs in covers/
     os.makedirs("covers", exist_ok=True)
-    # build_wraparound_cover("covers/verbal_p1_back.png", "covers/verbal_p1_front.png", "covers/Verbal_Reasoning_P1_KDP_Cover.pdf")
-    # build_wraparound_cover("covers/quant_p1_back.png", "covers/quant_p1_front.png", "covers/Quantitative_Reasoning_P1_KDP_Cover.pdf")
+    # Example usage:
+    # build_wraparound_cover(
+    #     "covers/verbal_p1_back.png",
+    #     "covers/verbal_p1_front.png",
+    #     "covers/Verbal_Reasoning_P1_KDP_Cover.pdf",
+    # )
