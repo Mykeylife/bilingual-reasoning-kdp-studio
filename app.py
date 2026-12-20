@@ -136,7 +136,7 @@ with tab_cover:
     with c_col2:
         cover_grade = st.selectbox(
             "Class / Grade",
-,
+            list(range(1, 6)),
             key="cover_grade",
         )
 
